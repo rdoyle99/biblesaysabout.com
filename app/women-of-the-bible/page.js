@@ -8,6 +8,7 @@ import { joinList } from "@/lib/bibleLists";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import LessonPackSection from "@/components/LessonPackSection";
 
 const URL = `${SITE}/women-of-the-bible`;
 const rows = DATA.rows;
@@ -81,6 +82,8 @@ export default function WomenOfTheBible() {
             />
           </div>
         </section>
+
+        <LessonPackSection slug="women-of-the-bible" kind="reference" returnPath="/women-of-the-bible" />
 
         <Section id="list" title="The women, in the order the Bible names them" intro={`The table lists ${N} women in the order the King James Version first names each one. Each line in the "Who she is" column is backed by the verse beside it.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

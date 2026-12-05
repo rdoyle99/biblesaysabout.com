@@ -8,6 +8,7 @@ import Script from "next/script";
 import "./globals.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import WallArtStudioModal from "../components/WallArtStudioModal";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getAllTopics, getTotalVerseCount } from "@/lib/verses";
@@ -126,6 +127,7 @@ export default function RootLayout({ children }) {
             {children}
           </main>
           <Footer />
+          <WallArtStudioModal />
           <Toaster position="bottom-right" richColors />
         </TooltipProvider>
         <Script

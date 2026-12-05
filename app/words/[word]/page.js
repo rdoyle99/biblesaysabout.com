@@ -8,6 +8,8 @@ import { getVersesByTopic } from "@/lib/verses";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import AmazonPicks from "@/components/AmazonPicks";
+import LessonPackSection from "@/components/LessonPackSection";
+import WallArtStudioCard from "@/components/WallArtStudioCard";
 import { getPageMeaning, meaningSentence, NAMES_DATE, NAMES_NOTE_SHORT, NAMES_SOURCE } from "@/lib/bibleNames";
 
 const LATE_FROM = "2026-10-24";
@@ -246,6 +248,8 @@ export default async function WordPage({ params }) {
           </div>
         </section>
 
+        <LessonPackSection slug={w.slug} kind="word" returnPath={`/words/${w.slug}`} />
+
         <Section
           title={`${cap(w.word)} in the King James Version and the World English Bible`}
           intro={`Each form of ${w.word} counted in each translation.`}
@@ -385,6 +389,20 @@ export default async function WordPage({ params }) {
                 </div>
               ))}
             </div>
+          </Section>
+        ) : null}
+
+        {(curated.length || main.first) ? (
+          <Section>
+            <WallArtStudioCard
+              verses={[
+                ...curated.slice(0, 15).map((c) => ({ reference: c.ref, text: c.text, translation: "WEB" })),
+                ...(main.first ? [{ reference: main.first.ref, text: main.first.text, translation: h.translation }] : []),
+              ]}
+              slug={w.slug}
+              returnPath={`/words/${w.slug}`}
+              label={`"${cap(w.word)}"`}
+            />
           </Section>
         ) : null}
 

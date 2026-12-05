@@ -7,6 +7,7 @@ import { LISTS, LISTS_DATE } from "@/lib/bibleLists";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import LessonPackSection from "@/components/LessonPackSection";
 
 const URL = `${SITE}/armor-of-god`;
 const A = LISTS.armor;
@@ -68,6 +69,8 @@ export default function ArmorOfGod() {
             />
           </div>
         </section>
+
+        <LessonPackSection slug="armor-of-god" kind="reference" returnPath="/armor-of-god" />
 
         <Section id="pieces" title="The six pieces, verse by verse" intro="Ephesians 6:13-18 in the King James Version and the World English Bible. The last column counts how often the Bible names the piece as an object, in all 66 books.">
           <blockquote className="rounded-xl border border-l-4 border-l-primary/60 bg-card p-4 mb-3">

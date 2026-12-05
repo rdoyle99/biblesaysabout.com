@@ -7,6 +7,7 @@ import { PLANS, SCOPES, buildPlan, planStats, minutesLabel, PLAN_DATE, PLAN_METH
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import AmazonPicks from "@/components/AmazonPicks";
 import ReadingPlanGenerator from "@/components/ReadingPlanGenerator";
+import LessonPackSection from "@/components/LessonPackSection";
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
 
 const URL = `${SITE}/bible-reading-plan`;
@@ -68,6 +69,8 @@ export default function ReadingPlanHub() {
         <Section title="Make your plan" intro="Pick a section, how many days you want, and a start date. The plan keeps whole chapters together and balances the days by word count.">
           <ReadingPlanGenerator />
         </Section>
+
+        <LessonPackSection slug="bible-reading-plan" kind="reference" returnPath="/bible-reading-plan" />
 
         <Section title="Ready-made plans" intro="Each plan has its own page with every day's reading, the word count and the time it takes." muted>
           <ul className="grid sm:grid-cols-2 gap-3">

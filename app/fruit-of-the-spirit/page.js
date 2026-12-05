@@ -8,6 +8,7 @@ import { getWord, getBook, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { getAllTopics } from "@/lib/verses";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import LessonPackSection from "@/components/LessonPackSection";
 
 const URL = `${SITE}/fruit-of-the-spirit`;
 const F = LISTS.fruit;
@@ -73,6 +74,8 @@ export default function FruitOfTheSpirit() {
             />
           </div>
         </section>
+
+        <LessonPackSection slug="fruit-of-the-spirit" kind="reference" returnPath="/fruit-of-the-spirit" />
 
         <Section id="list" title="The nine fruits of the Spirit" intro="Galatians 5:22-23 in the King James Version, then the World English Bible, with the Greek word Paul wrote for each.">
           <blockquote className="rounded-xl border border-l-4 border-l-primary/60 bg-card p-4 mb-3">

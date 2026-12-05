@@ -20,8 +20,16 @@ import {
 } from "@/lib/bibleData";
 import { getVersesByTopic } from "@/lib/verses";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
-import { JsonLd, Breadcrumbs, StatTiles, BarRows, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
+import { JsonLd, Breadcrumbs, StatTiles, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import AmazonPicks from "@/components/AmazonPicks";
+import BookChapterExplorer from "@/components/BookChapterExplorer";
+import LessonPackSection from "@/components/LessonPackSection";
+import WallArtStudioCard from "@/components/WallArtStudioCard";
+import chapterWordsData from "@/lib/data/bible-chapter-words.json";
+
+const chapterWordsBySlug = Object.fromEntries(
+  (chapterWordsData.books || []).map((entry) => [entry.slug, entry.words])
+);
 
 const wordRank = rankBy((b) => b.words.kjv);
 const chapterWord = (n) => (n === 1 ? "chapter" : "chapters");
@@ -159,14 +167,20 @@ export default async function BookPage({ params }) {
           </div>
         </section>
 
-        {b.chapters > 1 ? (
-          <Section title={`Verses in each chapter of ${b.name}`} intro={chapterLine}>
-            <BarRows
-              labelWidth="w-24"
-              rows={b.perChapter.map((n, i) => ({ label: `Chapter ${i + 1}`, value: n }))}
-            />
-          </Section>
-        ) : null}
+        <Section
+          id="chapters"
+          title={b.chapters > 1 ? `Verses in each chapter of ${b.name}` : `Read ${b.name} Chapter 1`}
+          intro={chapterLine}
+        >
+          <BookChapterExplorer
+            bookSlug={b.slug}
+            bookName={b.name}
+            perChapter={b.perChapter}
+            chapterWords={chapterWordsBySlug[b.slug] || []}
+          />
+        </Section>
+
+        <LessonPackSection slug={b.slug} kind="book" returnPath={`/books/${b.slug}`} />
 
         <Section title={`Longest and shortest verse in ${b.name}`} muted>
           <div className="space-y-4">
@@ -218,6 +232,19 @@ export default async function BookPage({ params }) {
         ) : null}
 
         <FaqSection title={`${b.name}: common questions`} faqs={faqs} />
+
+        <Section>
+          <WallArtStudioCard
+            verses={[
+              { reference: b.first.web.ref, text: b.first.web.text, kjv: b.first.kjv.text, translation: "WEB" },
+              { reference: b.last.web.ref, text: b.last.web.text, kjv: b.last.kjv.text, translation: "WEB" },
+              { reference: b.longestVerse.web.ref, text: b.longestVerse.web.text, kjv: b.longestVerse.kjv.text, translation: "WEB" },
+            ]}
+            slug={b.slug}
+            returnPath={`/books/${b.slug}`}
+            label={b.name}
+          />
+        </Section>
 
         <AmazonPicks
           title={`Study ${b.name}`}

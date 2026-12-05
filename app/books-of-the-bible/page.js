@@ -5,6 +5,7 @@ import Link from "next/link";
 import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, DATA_DATE, READING_WPM, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import AmazonPicks from "@/components/AmazonPicks";
+import LessonPackSection from "@/components/LessonPackSection";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, FaqSection, Section, MethodNote } from "@/components/DataBits";
 
 const URL = `${SITE}/books-of-the-bible`;
@@ -142,6 +143,8 @@ export default function BooksOfTheBible() {
             />
           </div>
         </section>
+
+        <LessonPackSection slug="books-of-the-bible" kind="reference" returnPath="/books-of-the-bible" />
 
         <Section
           id="old-testament"

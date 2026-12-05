@@ -8,6 +8,7 @@ import DATA from "@/lib/data/lists/gifts-of-the-spirit.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import LessonPackSection from "@/components/LessonPackSection";
 
 const URL = `${SITE}/gifts-of-the-spirit`;
 const L = Object.fromEntries(DATA.lists.map((l) => [l.id, l]));
@@ -72,6 +73,8 @@ export default function GiftsOfTheSpirit() {
             />
           </div>
         </section>
+
+        <LessonPackSection slug="gifts-of-the-spirit" kind="reference" returnPath="/gifts-of-the-spirit" />
 
         <Section id="nine" title="The 9 gifts of the Spirit in 1 Corinthians 12" intro={`Paul gives this list after saying there are "diversities of gifts, but the same Spirit" (1 Corinthians 12:4). The two translations word ${nine.filter((g) => g.kjv.replace(/^the /, "") !== g.web.replace(/^the /, "")).length} of the nine differently.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

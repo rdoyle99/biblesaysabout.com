@@ -16,14 +16,17 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
+import { Frame } from "lucide-react";
 import { highlightKeywords } from "@/lib/highlightKeywords";
 import { cn } from "@/lib/utils";
+import { openWallArtStudio } from "@/components/WallArtStudioModal";
 
 export default function VerseCard({
   verse,
   showAnimation = true,
   currentTopic = null,
   featured = false,
+  hidePrintAction = false,
 }) {
   const { text: webText, kjv, reference, translation = "WEB", theme = "default" } = verse;
   // the translation the reader has picked with the KJV toggle (read at click time, never during render)
@@ -317,14 +320,30 @@ export default function VerseCard({
               }}
             />
 
-            {/* Reference and translation */}
-            <div className="flex items-center justify-between">
+            {/* Reference, translation, and subtle Frame / Print Art trigger */}
+            <div className="flex items-center justify-between gap-2">
               <cite className="not-italic flex items-center space-x-2">
                 <span className="font-semibold text-foreground">{reference}</span>
                 <Badge variant="outline" className="text-xs">
                   {v.label}
                 </Badge>
               </cite>
+
+              {!hidePrintAction ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    openWallArtStudio({
+                      verse: { text: webText, kjv, reference, translation },
+                      slug: currentTopic || reference.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+                    })
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-background/80 px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <Frame className="h-3.5 w-3.5" />
+                  <span>Frame / Print Art</span>
+                </button>
+              ) : null}
             </div>
           </div>
         ))}

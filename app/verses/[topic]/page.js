@@ -18,6 +18,8 @@ import { getWordForTopic, fmt, headline } from "@/lib/bibleData";
 import VerseCard from "@/components/VerseCard";
 import TranslationToggle from "@/components/TranslationToggle";
 import AmazonPicks from "@/components/AmazonPicks";
+import LessonPackSection from "@/components/LessonPackSection";
+import WallArtStudioCard from "@/components/WallArtStudioCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -233,7 +235,7 @@ export default async function TopicPage({ params }) {
             </h2>
             <TranslationToggle />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {topicData.verses.map((verse, index) => (
+              {topicData.verses.slice(0, 6).map((verse, index) => (
                 <div
                   key={`${verse.reference}-${index}`}
                   className="animate-fade-in-up"
@@ -243,10 +245,52 @@ export default async function TopicPage({ params }) {
                     verse={{ ...verse, theme: topic }}
                     showAnimation={true}
                     currentTopic={topic}
+                    hidePrintAction={Boolean(topicData.sensitive)}
                   />
                 </div>
               ))}
             </div>
+
+            {!topicData.sensitive ? (
+              <div className="my-10">
+                <LessonPackSection
+                  slug={topic}
+                  kind="topic"
+                  returnPath={`/verses/${topic}`}
+                  className=""
+                />
+              </div>
+            ) : null}
+
+            {topicData.verses.length > 6 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                {topicData.verses.slice(6).map((verse, index) => (
+                  <div
+                    key={`${verse.reference}-${index + 6}`}
+                    className="animate-fade-in-up"
+                    style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
+                  >
+                    <VerseCard
+                      verse={{ ...verse, theme: topic }}
+                      showAnimation={true}
+                      currentTopic={topic}
+                      hidePrintAction={Boolean(topicData.sensitive)}
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {!topicData.sensitive ? (
+              <div className="mt-10">
+                <WallArtStudioCard
+                  verses={topicData.verses.slice(0, 24)}
+                  slug={topic}
+                  returnPath={`/verses/${topic}`}
+                  label={capitalizedTopic}
+                />
+              </div>
+            ) : null}
             <p className="mt-8 text-sm text-muted-foreground text-center">
               Scripture quotations are from the World English Bible and the King James Version (both public domain),
               checked word for word against the full text. Updated{" "}

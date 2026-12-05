@@ -5,6 +5,7 @@ import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, SITE,
 import { OT_GROUPS, NT_GROUPS, LIST_DATE } from "@/lib/bookLists";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
+import LessonPackSection from "@/components/LessonPackSection";
 
 const list = (arr) => arr.map((b) => b.name).join(", ");
 const sum = (arr, f) => arr.reduce((s, b) => s + f(b), 0);
@@ -124,7 +125,40 @@ export default function BooksInOrder({ mode }) {
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-5 leading-tight text-balance">{m.h1}</h1>
             <div className="rounded-xl border bg-card p-5 md:p-6 mb-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{m.answer}</p>
-              <p className="mt-3 text-sm text-muted-foreground">Updated October 22, 2026</p>
+              <div className="mt-4 pt-4 border-t">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h2 className="text-sm font-semibold text-foreground">
+                    Quick Ordered List ({set.length} Books, {set[0].name} to {set.at(-1).name})
+                  </h2>
+                  <div className="flex flex-wrap gap-1.5 text-xs">
+                    {m.groups.map((g) => (
+                      <a
+                        key={g.id}
+                        href={`#${g.id}`}
+                        className="rounded-md border bg-muted/50 px-2 py-0.5 text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
+                      >
+                        {g.label} ({g.list.length})
+                      </a>
+                    ))}
+                  </div>
+                </div>
+                <ol className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-1.5 text-sm">
+                  {set.map((b, idx) => (
+                    <li key={b.slug} className="truncate">
+                      <span className="inline-block w-6 font-mono text-xs text-muted-foreground tabular-nums">
+                        {mode === "nt" ? idx + 1 : b.order}.
+                      </span>
+                      <Link
+                        href={`/books/${b.slug}`}
+                        className="font-medium hover:text-primary hover:underline underline-offset-2"
+                      >
+                        {b.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">Updated October 22, 2026</p>
             </div>
             <StatTiles
               stats={[
@@ -136,6 +170,8 @@ export default function BooksInOrder({ mode }) {
             />
           </div>
         </section>
+
+        <LessonPackSection slug={m.slug} kind="reference" returnPath={`/${m.slug}`} />
         {m.groups.map((g, i) => (
           <Section
             key={g.id}
