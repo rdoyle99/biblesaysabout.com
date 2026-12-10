@@ -4,7 +4,6 @@ import { OG_VIDEOS } from "@/lib/og-video";
  */
 
 import { Geist, Geist_Mono } from "next/font/google";
-import Script from "next/script";
 import "./globals.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
@@ -103,6 +102,7 @@ export default function RootLayout({ children }) {
           }}
         />
         <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+        <script async src="https://ingest.getuserproof.com/sdk.js" data-site="a9ad605b-fb38-415b-880d-c0c76522a957"></script>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
@@ -130,11 +130,6 @@ export default function RootLayout({ children }) {
           <WallArtStudioModal />
           <Toaster position="bottom-right" richColors />
         </TooltipProvider>
-        <Script
-          src="https://ingest.getuserproof.com/sdk.js"
-          data-site="a9ad605b-fb38-415b-880d-c0c76522a957"
-          strategy="afterInteractive"
-        />
       </body>
     </html>
   );

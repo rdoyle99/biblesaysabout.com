@@ -4,6 +4,13 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { SCOPES, buildPlan, planStats, minutesLabel } from "@/lib/readingPlan";
+import { openWallArtStudio } from "@/components/WallArtStudioModal";
+
+const PLAN_WALL_ART_VERSES = [
+  { reference: "Psalm 119:105", text: "Your word is a lamp to my feet and a light to my path." },
+  { reference: "Joshua 1:8", text: "Keep this Book of the Law always on your lips; meditate on it day and night, so that you may be careful to do everything written in it." },
+  { reference: "2 Timothy 3:16", text: "All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness." },
+];
 
 const PRESETS = [30, 60, 90, 180, 365];
 
@@ -88,6 +95,20 @@ export default function ReadingPlanGenerator() {
         </button>
         <button type="button" onClick={() => window.print()} className="rounded-lg border bg-background px-4 py-2 text-sm font-medium hover:bg-muted">
           Print
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            openWallArtStudio({
+              verse: PLAN_WALL_ART_VERSES[0],
+              verses: PLAN_WALL_ART_VERSES,
+              slug: "bible-reading-plan",
+              returnPath: "/bible-reading-plan",
+            })
+          }
+          className="rounded-lg border border-primary/40 bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-primary hover:text-primary-foreground transition-colors touch-manipulation"
+        >
+          Open Wall Art Print Studio ($3.99)
         </button>
       </div>
 
