@@ -7,6 +7,7 @@ import DATA from "@/lib/data/lists/names-of-jesus.json";
 import { getWord, fmt, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const URL = `${SITE}/names-of-jesus`;
 const rows = DATA.rows;
@@ -92,6 +93,15 @@ export default function NamesOfJesus() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-4 pb-2">
+          <StorybookInviteCard
+            verses={[{ reference: "Luke 2:11" }]}
+            slug="names-of-jesus"
+            returnPath="/names-of-jesus"
+            label="Names of Jesus"
+          />
+        </div>
 
         <Section id="names" title="The names and titles of Jesus, with counts" intro={`The table lists ${C.ntRows} New Testament names and titles of Jesus and ${C.prophecyRows} Old Testament prophecies, marked below. "Most in" is the book with the highest King James count; the last column is a verse where the title is used of Jesus.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

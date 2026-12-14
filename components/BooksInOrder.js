@@ -6,6 +6,7 @@ import { OT_GROUPS, NT_GROUPS, LIST_DATE } from "@/lib/bookLists";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import LessonPackSection from "@/components/LessonPackSection";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const list = (arr) => arr.map((b) => b.name).join(", ");
 const sum = (arr, f) => arr.reduce((s, b) => s + f(b), 0);
@@ -171,6 +172,9 @@ export default function BooksInOrder({ mode }) {
           </div>
         </section>
 
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug={m.slug} returnPath={`/${m.slug}`} label={m.h1} />
+        </div>
         <LessonPackSection slug={m.slug} kind="reference" returnPath={`/${m.slug}`} />
         {m.groups.map((g, i) => (
           <Section

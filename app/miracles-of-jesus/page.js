@@ -7,6 +7,7 @@ import DATA from "@/lib/data/lists/miracles-of-jesus.json";
 import { getWord, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const URL = `${SITE}/miracles-of-jesus`;
 const G = DATA.gospels;
@@ -79,6 +80,15 @@ export default function MiraclesOfJesus() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-4 pb-2">
+          <StorybookInviteCard
+            verses={[{ reference: "Luke 2:11" }]}
+            slug="miracles-of-jesus"
+            returnPath="/miracles-of-jesus"
+            label="Miracles of Jesus"
+          />
+        </div>
 
         <Section id="table" title="Every miracle of Jesus, with its verses" intro={`The table lists ${DATA.total} stories, each with every Gospel passage that tells it. Rows run in a rough order of events. That order is a judgment, because the Gospels do not always agree on it.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

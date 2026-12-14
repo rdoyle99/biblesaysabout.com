@@ -20,6 +20,7 @@ import {Badge} from "@/components/ui/badge";
 import {Tabs, TabsContent, TabsList, TabsTrigger} from "@/components/ui/tabs";
 import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
 import VerseCard from "@/components/VerseCard";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 export default function HomeClient({
   rotatingTopics,
@@ -145,6 +146,14 @@ export default function HomeClient({
       </section>
 
       {/* Verse of the Day Section */}
+      <div className="max-w-4xl mx-auto px-4 pt-6">
+        <StorybookInviteCard
+          verses={[{ reference: "Luke 2:11" }]}
+          slug="home"
+          returnPath="/"
+          label="Christmas & Family Bible Time"
+        />
+      </div>
       <section id="verse-of-day" className="py-16 bg-muted/20">
         <div className="max-w-4xl mx-auto px-4">
           <div className="text-center mb-8">

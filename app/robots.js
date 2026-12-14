@@ -8,7 +8,7 @@ export default function robots() {
   // Retrieval bots need allow for AI citations; training bots left unrestricted for now
   const allowAll = {
     allow: "/",
-    disallow: ["/api/", "/private/"],
+    disallow: ["/api/", "/private/", "/admin/", "/order", "/thanks", "/watch/"],
   };
 
   return {

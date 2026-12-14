@@ -47,6 +47,8 @@ export default function sitemap() {
 
   const staticPages = [
     { url: baseUrl, lastModified: newestTopic, priority: 1.0 },
+    { url: `${baseUrl}/create`, lastModified: "2026-12-14", priority: 0.9 },
+    { url: `${baseUrl}/club`, lastModified: "2026-12-14", priority: 0.9 },
     { url: `${baseUrl}/bible-statistics`, lastModified: STATS_UPDATED, priority: 0.9 },
     { url: `${baseUrl}/books-of-the-bible`, lastModified: DATA_DATE, priority: 0.9 },
     { url: `${baseUrl}/bible-by-the-numbers`, lastModified: DATA_DATE, priority: 0.9 },

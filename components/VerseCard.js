@@ -15,11 +15,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import Link from "next/link";
 import { toast } from "sonner";
-import { Frame } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { highlightKeywords } from "@/lib/highlightKeywords";
 import { cn } from "@/lib/utils";
-import { openWallArtStudio } from "@/components/WallArtStudioModal";
+import { matchStoryContextForPage } from "@/lib/studio/config";
+import { trackStudioGoal } from "@/lib/studio/trackClient";
 
 export default function VerseCard({
   verse,
@@ -330,19 +332,30 @@ export default function VerseCard({
               </cite>
 
               {!hidePrintAction ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    openWallArtStudio({
-                      verse: { text: webText, kjv, reference, translation },
-                      slug: currentTopic || reference.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-background/80 px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <Frame className="h-3.5 w-3.5" />
-                  <span>Frame / Print Art</span>
-                </button>
+                (() => {
+                  const ctx = matchStoryContextForPage({
+                    slug: currentTopic || "",
+                    leadVerse: { reference },
+                  });
+                  const fromPath = currentTopic ? `/verses/${currentTopic}` : "/";
+                  return (
+                    <Link
+                      href={`/create?story=${ctx.storyId}&verse=${encodeURIComponent(reference)}&from=${encodeURIComponent(fromPath)}`}
+                      onClick={() =>
+                        trackStudioGoal("cta_click", {
+                          stepId: "verse_card",
+                          entryPage: fromPath,
+                          storySlug: ctx.storyId,
+                          meta: { reference },
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-background/80 px-2.5 py-1 text-xs font-medium text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors touch-manipulation focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <Sparkles className="h-3.5 w-3.5 text-[#C88A18]" />
+                      <span>3D Story &amp; Song</span>
+                    </Link>
+                  );
+                })()
               ) : null}
             </div>
           </div>

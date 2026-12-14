@@ -8,6 +8,7 @@ import DATA from "@/lib/data/lists/how-many-years-did-noah-build-the-ark.json";
 import { getWord, fmt, ordinal, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const URL = `${SITE}/how-many-years-did-noah-build-the-ark`;
 const N = DATA.noah;
@@ -96,6 +97,15 @@ export default function HowManyYearsDidNoahBuildTheArk() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-4 pb-2">
+          <StorybookInviteCard
+            verses={[{ reference: "Genesis 9:13" }]}
+            slug="how-many-years-did-noah-build-the-ark"
+            returnPath="/how-many-years-did-noah-build-the-ark"
+            label="Noah's Ark"
+          />
+        </div>
 
         <Section id="text" title="What does the Bible say about how long Noah built the ark?" intro="No verse says when Noah started building or how long it took. What Genesis gives is Noah's age at two points and a command with no date on it.">
           <Quote k="gen532" refText="Genesis 5:32" />

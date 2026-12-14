@@ -133,6 +133,12 @@ export default function HeaderClient({ topics: topicList }) {
             <Link href="/bible-verse-of-the-day">Verse of the Day</Link>
           </Button>
           <Button variant="ghost" size="sm" asChild>
+            <Link href="/club">Scripture Songs</Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="font-semibold text-primary" asChild>
+            <Link href="/create?from=/header">3D Kids Bible Movie</Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
             <Link href="/favorites">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -233,6 +239,26 @@ export default function HeaderClient({ topics: topicList }) {
                 <div className="space-y-3">
                   <h3 className="text-sm font-medium text-muted-foreground">Navigation</h3>
                   <div className="space-y-1">
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start font-semibold text-primary"
+                      onClick={() => {
+                        router.push("/create?from=/mobile-menu");
+                        setIsOpen(false);
+                      }}
+                    >
+                      3D Kids Bible Movie Studio
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="w-full justify-start"
+                      onClick={() => {
+                        router.push("/club?from=/mobile-menu");
+                        setIsOpen(false);
+                      }}
+                    >
+                      Scripture Songs &amp; Stories Club
+                    </Button>
                     <Button
                       variant="ghost"
                       className="w-full justify-start"

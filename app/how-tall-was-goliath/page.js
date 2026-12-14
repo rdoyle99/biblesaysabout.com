@@ -8,6 +8,7 @@ import DATA from "@/lib/data/lists/how-tall-was-goliath.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const URL = `${SITE}/how-tall-was-goliath`;
 const SIX = DATA.six;
@@ -75,6 +76,15 @@ export default function HowTallWasGoliath() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-4 pb-2">
+          <StorybookInviteCard
+            verses={[{ reference: "1 Samuel 17:47" }]}
+            slug="how-tall-was-goliath"
+            returnPath="/how-tall-was-goliath"
+            label="David and Goliath"
+          />
+        </div>
 
         <Section id="verse" title="The verse: 1 Samuel 17:4" intro="Goliath's height is given once, when he walks out to challenge Israel's army. The two translations on this site read the same.">
           <blockquote className="border-l-4 pl-4 italic leading-relaxed">{DATA.key.kjv} <span className="not-italic text-sm text-muted-foreground">(1 Samuel 17:4, KJV)</span></blockquote>

@@ -6,6 +6,7 @@
 const nextConfig = {
   // Enable React Strict Mode for better development experience
   reactStrictMode: true,
+  serverExternalPackages: ["pdfkit"],
 
   // Enable experimental features for better performance
   experimental: {
@@ -63,6 +64,11 @@ const nextConfig = {
   // Redirects for old URLs or common misspellings
   async redirects() {
     return [
+      {
+        source: "/studio",
+        destination: "/create",
+        permanent: false,
+      },
       {
         source: "/topic/:topic",
         destination: "/verses/:topic",

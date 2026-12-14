@@ -7,7 +7,6 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
-import WallArtStudioModal from "../components/WallArtStudioModal";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getAllTopics, getTotalVerseCount } from "@/lib/verses";
@@ -102,6 +101,12 @@ export default function RootLayout({ children }) {
           }}
         />
         <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
+        <script
+          defer
+          data-website-id={process.env.NEXT_PUBLIC_DATAFAST_ID || "dfid_ydEjY0qJDINbMKRtk29Qz"}
+          data-domain="biblesaysabout.com"
+          src="https://datafa.st/js/script.js"
+        ></script>
         <script async src="https://ingest.getuserproof.com/sdk.js" data-site="a9ad605b-fb38-415b-880d-c0c76522a957"></script>
         <script
           type="application/ld+json"
@@ -127,7 +132,6 @@ export default function RootLayout({ children }) {
             {children}
           </main>
           <Footer />
-          <WallArtStudioModal />
           <Toaster position="bottom-right" richColors />
         </TooltipProvider>
       </body>

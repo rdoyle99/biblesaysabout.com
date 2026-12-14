@@ -7,6 +7,7 @@ import DATA from "@/lib/data/lists/parables-of-jesus.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const URL = `${SITE}/parables-of-jesus`;
 const rows = DATA.rows;
@@ -74,6 +75,15 @@ export default function ParablesOfJesus() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-4 pb-2">
+          <StorybookInviteCard
+            verses={[{ reference: "Luke 2:11" }]}
+            slug="parables-of-jesus"
+            returnPath="/parables-of-jesus"
+            label="Parables of Jesus"
+          />
+        </div>
 
         <Section id="list" title="The parables of Jesus, Gospel by Gospel" intro={`The table lists ${T.count} parables with every reference in Matthew, Mark and Luke. Words are the King James count for the longest telling, which is the reference shown in bold.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

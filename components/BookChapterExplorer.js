@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronUp, Loader2, Frame } from "lucide-react";
-import { openWallArtStudio } from "@/components/WallArtStudioModal";
+import Link from "next/link";
+import { ChevronDown, ChevronUp, Loader2, Sparkles } from "lucide-react";
+import { matchStoryContextForPage } from "@/lib/studio/config";
+import { trackStudioGoal } from "@/lib/studio/trackClient";
 
 export default function BookChapterExplorer({ bookSlug, bookName, perChapter, chapterWords = [] }) {
   const [openChapter, setOpenChapter] = useState(null);
@@ -124,25 +126,21 @@ export default function BookChapterExplorer({ bookSlug, bookName, perChapter, ch
                             </span>
                             <span>{body}</span>
                           </p>
-                          <button
-                            type="button"
+                          <Link
+                            href={`/create?story=${matchStoryContextForPage({ slug: bookSlug, leadVerse: { reference: v.reference } }).storyId}&verse=${encodeURIComponent(v.reference)}&from=${encodeURIComponent(`/books/${bookSlug}`)}`}
                             onClick={() =>
-                              openWallArtStudio({
-                                verse: {
-                                  reference: v.reference,
-                                  text: v.web || v.kjv,
-                                  kjv: v.kjv,
-                                  translation: "WEB",
-                                },
-                                slug: bookSlug,
+                              trackStudioGoal("cta_click", {
+                                stepId: "chapter_verse",
+                                entryPage: `/books/${bookSlug}`,
+                                meta: { reference: v.reference },
                               })
                             }
-                            title={`Frame ${v.reference}`}
-                            className="shrink-0 opacity-70 hover:opacity-100 inline-flex items-center gap-1 rounded border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
+                            title={`Create 3D Bible story & song with ${v.reference}`}
+                            className="shrink-0 opacity-75 hover:opacity-100 inline-flex items-center gap-1 rounded border bg-background px-2 py-0.5 text-[11px] text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
                           >
-                            <Frame className="h-3 w-3" />
-                            <span>Frame</span>
-                          </button>
+                            <Sparkles className="h-3 w-3 text-[#C88A18]" />
+                            <span>Story &amp; Song</span>
+                          </Link>
                         </div>
                       );
                     })}

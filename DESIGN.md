@@ -27,3 +27,7 @@ Quiet Editorial Scripture Reference: calm ivory paper surfaces, crisp 1px rules,
 - Zero emoji icons in interactive chrome; use crisp `lucide-react` stroke icons.
 - Zero fabricated verses, counts, or testimonials; every verse and count comes directly from the public-domain KJV and WEB texts in `lib/`.
 - Zero outbound affiliate blocks (`AmazonPicks` disabled).
+- Zero "AI" marketing language in customer-facing studio, club, PDF, or email copy; zero invented dialogue for Jesus; 100% verbatim public-domain WEB and KJV Scripture quotations.
+
+## Application Notes
+- 2026-12-14: Shipped Personalized 3D Animated Kids' Bible Movie & Verbatim Scripture Song Studio (`/create`, `/thanks`, `/order`, `/watch/[giftToken]`, `/club`, `/admin/funnel`) and replaced the 0.3%-converting Wall Art CTAs across `/bible-reading-plan`, story/list pages, `/words/*`, `/verses/*`, and `/books/*` with context-matched Storybook & Verbatim Song invite cards.

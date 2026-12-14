@@ -3,14 +3,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Music, Sparkles } from "lucide-react";
 import { SCOPES, buildPlan, planStats, minutesLabel } from "@/lib/readingPlan";
-import { openWallArtStudio } from "@/components/WallArtStudioModal";
-
-const PLAN_WALL_ART_VERSES = [
-  { reference: "Psalm 119:105", text: "Your word is a lamp to my feet and a light to my path." },
-  { reference: "Joshua 1:8", text: "Keep this Book of the Law always on your lips; meditate on it day and night, so that you may be careful to do everything written in it." },
-  { reference: "2 Timothy 3:16", text: "All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness." },
-];
+import { SAMPLE_SHOWCASE } from "@/lib/studio/config";
+import { trackStudioGoal } from "@/lib/studio/trackClient";
 
 const PRESETS = [30, 60, 90, 180, 365];
 
@@ -23,7 +20,6 @@ export default function ReadingPlanGenerator() {
   const [days, setDays] = useState(365);
   const [start, setStart] = useState("");
   const [copied, setCopied] = useState(false);
-  // the default start date is the reader's today, so it is set after hydration
   useEffect(() => setStart(iso(new Date())), []);
 
   const plan = useMemo(() => buildPlan(scope, Math.min(Math.max(Number(days) || 1, 1), 1200)), [scope, days]);
@@ -31,7 +27,14 @@ export default function ReadingPlanGenerator() {
   const dates = useMemo(() => {
     if (!start) return null;
     const [y, m, d] = start.split("-").map(Number);
-    return plan.map((_, i) => new Date(y, m - 1, d + i).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" }));
+    return plan.map((_, i) =>
+      new Date(y, m - 1, d + i).toLocaleDateString("en-US", {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    );
   }, [plan, start]);
 
   const asText = () => plan.map((p, i) => `Day ${p.day}${dates ? ` (${dates[i]})` : ""}: ${p.ref}`).join("\n");
@@ -45,7 +48,9 @@ export default function ReadingPlanGenerator() {
     }
   };
 
-  const inputClass = "w-full rounded-lg border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  const storyForScope = scope === "nt" || scope === "gospels" ? "nativity" : "noah";
+  const inputClass =
+    "w-full rounded-lg border bg-background px-3 py-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
   return (
     <div className="rounded-xl border bg-card p-5 md:p-6">
@@ -62,11 +67,24 @@ export default function ReadingPlanGenerator() {
         </label>
         <label className="block text-sm font-medium">
           Days to finish
-          <input className={`${inputClass} mt-1`} type="number" min="1" max="1200" inputMode="numeric" value={days} onChange={(e) => setDays(e.target.value)} />
+          <input
+            className={`${inputClass} mt-1`}
+            type="number"
+            min="1"
+            max="1200"
+            inputMode="numeric"
+            value={days}
+            onChange={(e) => setDays(e.target.value)}
+          />
         </label>
         <label className="block text-sm font-medium">
           Start date
-          <input className={`${inputClass} mt-1`} type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+          <input
+            className={`${inputClass} mt-1`}
+            type="date"
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
         </label>
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
@@ -75,7 +93,9 @@ export default function ReadingPlanGenerator() {
             key={n}
             type="button"
             onClick={() => setDays(n)}
-            className={`rounded-full border px-3 py-1 text-sm ${Number(days) === n ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"}`}
+            className={`rounded-full border px-3 py-1 text-sm ${
+              Number(days) === n ? "bg-primary text-primary-foreground" : "bg-background hover:bg-muted"
+            }`}
           >
             {n} days
           </button>
@@ -83,33 +103,86 @@ export default function ReadingPlanGenerator() {
       </div>
 
       <p className="mt-5 text-lg font-medium leading-relaxed" aria-live="polite">
-        {stats.days} days: about {stats.avgWords.toLocaleString("en-US")} words a day, {minutesLabel(stats.avgMinutes)} of silent reading, {stats.minChapters === stats.maxChapters ? stats.minChapters : `${stats.minChapters} to ${stats.maxChapters}`} chapters a day.
+        {stats.days} days: about {stats.avgWords.toLocaleString("en-US")} words a day, {minutesLabel(stats.avgMinutes)}{" "}
+        of silent reading,{" "}
+        {stats.minChapters === stats.maxChapters ? stats.minChapters : `${stats.minChapters} to ${stats.maxChapters}`}{" "}
+        chapters a day.
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
-        Lightest day {stats.minWords.toLocaleString("en-US")} words ({stats.lightest.ref}), heaviest {stats.maxWords.toLocaleString("en-US")} ({stats.heaviest.ref}).
+        Lightest day {stats.minWords.toLocaleString("en-US")} words ({stats.lightest.ref}), heaviest{" "}
+        {stats.maxWords.toLocaleString("en-US")} ({stats.heaviest.ref}).
       </p>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <button type="button" onClick={copy} className="rounded-lg border bg-background px-4 py-2 text-sm font-medium hover:bg-muted">
+        <button
+          type="button"
+          onClick={copy}
+          className="rounded-lg border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"
+        >
           {copied ? "Copied" : "Copy plan as text"}
-        </button>
-        <button type="button" onClick={() => window.print()} className="rounded-lg border bg-background px-4 py-2 text-sm font-medium hover:bg-muted">
-          Print
         </button>
         <button
           type="button"
-          onClick={() =>
-            openWallArtStudio({
-              verse: PLAN_WALL_ART_VERSES[0],
-              verses: PLAN_WALL_ART_VERSES,
-              slug: "bible-reading-plan",
-              returnPath: "/bible-reading-plan",
-            })
-          }
-          className="rounded-lg border border-primary/40 bg-background px-4 py-2 text-sm font-semibold text-foreground hover:bg-primary hover:text-primary-foreground transition-colors touch-manipulation"
+          onClick={() => window.print()}
+          className="rounded-lg border bg-background px-4 py-2 text-sm font-medium hover:bg-muted"
         >
-          Open Wall Art Print Studio ($3.99)
+          Print
         </button>
+      </div>
+
+      {/* Post-action result companion card directly fixing UserProof finding 704463e8-ba8e-4b60-ae44-08d1ae51a4a4 */}
+      <div className="mt-5 rounded-xl border border-[#E4DDD0] bg-[#FAF6F0] p-4 md:p-5 text-[#16213E] space-y-3">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1 max-w-xl">
+            <p className="font-bold text-base text-[#16213E]">
+              Stick With Your {stats.days}-Day {SCOPES[scope].label} Plan Through Sight &amp; Song
+            </p>
+            <p className="text-xs md:text-sm text-[#2B3A55] leading-relaxed">
+              Visual and auditory learners finish reading plans far more consistently when they can hear verbatim Scripture sung on walks and watch weekly animated Bible episodes, or share a personalized 3D Bible movie with their kids or grandkids.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <Link
+              href="/club?from=/bible-reading-plan"
+              onClick={() =>
+                trackStudioGoal("cta_click", {
+                  stepId: "reading_plan_club",
+                  entryPage: "/bible-reading-plan",
+                  storySlug: storyForScope,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-xs md:text-sm px-4 py-2.5 shadow touch-manipulation"
+            >
+              <Music className="w-4 h-4 text-[#E9C46A]" />
+              Verbatim Scripture Songs &amp; Stories ($39/yr)
+            </Link>
+            <Link
+              href={`/create?story=${storyForScope}&occ=christmas&from=/bible-reading-plan`}
+              onClick={() =>
+                trackStudioGoal("cta_click", {
+                  stepId: "reading_plan_studio",
+                  entryPage: "/bible-reading-plan",
+                  storySlug: storyForScope,
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#16213E]/30 bg-white hover:bg-[#F2ECE1] text-[#16213E] font-bold text-xs md:text-sm px-4 py-2.5 touch-manipulation"
+            >
+              <Sparkles className="w-4 h-4 text-[#C88A18]" />
+              Personalized 3D Kids Bible Movie
+            </Link>
+          </div>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-1 border-t border-[#E4DDD0]/80">
+          <span className="text-xs font-semibold text-[#14533C] shrink-0">
+            Free Sample ({SAMPLE_SHOWCASE.verbatimSongs[0].reference}, Verbatim WEB):
+          </span>
+          <audio
+            controls
+            preload="none"
+            src={SAMPLE_SHOWCASE.verbatimSongs[0].audioUrl}
+            className="w-full sm:max-w-sm h-8"
+          />
+        </div>
       </div>
 
       <div className="mt-4 max-h-[28rem] overflow-auto rounded-lg border">
