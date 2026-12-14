@@ -132,8 +132,8 @@ export default function ReadingPlanGenerator() {
 
       {/* Post-action result companion card directly fixing UserProof finding 704463e8-ba8e-4b60-ae44-08d1ae51a4a4 */}
       <div className="mt-5 rounded-xl border border-[#E4DDD0] bg-[#FAF6F0] p-4 md:p-5 text-[#16213E] space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1 max-w-xl">
+        <div className="flex flex-col gap-3">
+          <div className="space-y-1">
             <p className="font-bold text-base text-[#16213E]">
               Stick With Your {stats.days}-Day {SCOPES[scope].label} Plan Through Sight &amp; Song
             </p>
@@ -141,7 +141,7 @@ export default function ReadingPlanGenerator() {
               Visual and auditory learners finish reading plans far more consistently when they can hear verbatim Scripture sung on walks and watch weekly animated Bible episodes, or share a personalized 3D Bible movie with their kids or grandkids.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
+          <div className="flex flex-wrap gap-2">
             <Link
               href="/club?from=/bible-reading-plan"
               onClick={() =>
