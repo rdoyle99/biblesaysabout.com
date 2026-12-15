@@ -315,18 +315,18 @@ export default function StorybookInviteCard({
 
           {/* Instant Magic Name Input -> Jumps straight to Step 2 */}
           <form onSubmit={handleStudioSubmit} className="space-y-2">
-            <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex flex-col gap-2">
               <input
                 type="text"
                 value={childName}
                 onChange={(e) => setChildName(e.target.value)}
                 placeholder="Enter child or grandchild's first name..."
                 aria-label="Enter child or grandchild's first name"
-                className="flex-1 rounded-xl border border-[#BFB39C] bg-white px-3.5 py-3 text-base text-[#16213E] placeholder:text-[#6E768A] focus:outline-none focus:border-[#16213E] focus:ring-2 focus:ring-[#16213E]/15"
+                className="w-full min-w-0 rounded-xl border border-[#BFB39C] bg-white px-3.5 py-3 text-base text-[#16213E] placeholder:text-[#6E768A] focus:outline-none focus:border-[#16213E] focus:ring-2 focus:ring-[#16213E]/15"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-sm px-5 py-3.5 shadow-md transition-colors whitespace-nowrap touch-manipulation"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-sm px-5 py-3.5 shadow-md transition-colors touch-manipulation"
               >
                 <Sparkles className="w-4 h-4 text-[#E9C46A] shrink-0" />
                 <span>{trimmedName ? `See ${trimmedName}'s Free 3D Poster` : copy.cta}</span>
