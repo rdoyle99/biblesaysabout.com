@@ -392,20 +392,6 @@ export default async function WordPage({ params }) {
           </Section>
         ) : null}
 
-        {(curated.length || main.first) ? (
-          <Section>
-            <WallArtStudioCard
-              verses={[
-                ...curated.slice(0, 15).map((c) => ({ reference: c.ref, text: c.text, translation: "WEB" })),
-                ...(main.first ? [{ reference: main.first.ref, text: main.first.text, translation: h.translation }] : []),
-              ]}
-              slug={w.slug}
-              returnPath={`/words/${w.slug}`}
-              label={`"${cap(w.word)}"`}
-            />
-          </Section>
-        ) : null}
-
         <FaqSection title="Common questions" faqs={faqs.slice(1)} />
 
         <AmazonPicks

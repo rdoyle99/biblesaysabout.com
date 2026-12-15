@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    by scripts/lists/judges-of-israel.mjs from the KJV and WEB text. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/judges-of-israel.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -77,6 +78,10 @@ export default function JudgesOfIsrael() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="judges-of-israel" returnPath="/judges-of-israel" label="Judges Of Israel" />
+        </div>
 
         <Section id="list" title="All the judges of Israel in order" intro={`Here are the ${DATA.count} judges of the Book of Judges in the order the text gives them, numbered 1 to ${DATA.count}, with Eli and Samuel from 1 Samuel as 13 and 14. Barak and Abimelech stand in their places without a number. Years are as the KJV gives them; scroll the table sideways on a phone.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

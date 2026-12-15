@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    attributed to them. Counted and checked by scripts/lists/biblical-numbers.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/biblical-numbers.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -226,6 +227,10 @@ export default function BiblicalNumbers() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="biblical-numbers" returnPath="/biblical-numbers" label="Biblical Numbers" />
+        </div>
 
         <Section id="table" title="How often does each number appear in the Bible?" intro={`Each number is counted as a word, with its ordinal and its -fold form where English has one (seven, seventh, sevenfold), every time it appears, including inside larger numbers such as "an hundred and forty and four". The top book is from the King James Version.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

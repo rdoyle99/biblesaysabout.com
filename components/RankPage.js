@@ -5,6 +5,7 @@ import { METHOD, SITE } from "@/lib/bibleData";
 import { RANK_PAGES, RANK_DATE } from "@/lib/bookLists";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 export function rankMetadata(slug) {
   const p = RANK_PAGES[slug];
@@ -80,6 +81,9 @@ export default function RankPage({ slug }) {
             <StatTiles stats={p.tiles} />
           </div>
         </section>
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug={slug} returnPath={`/${slug}`} label={p.h1} />
+        </div>
         {p.tables.map((t, i) => (
           <Section key={t.id} id={t.id} title={t.title} intro={t.intro} muted={i % 2 === 1}>
             <RankTable t={t} />

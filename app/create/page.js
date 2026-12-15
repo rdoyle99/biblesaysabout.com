@@ -15,6 +15,7 @@ export default async function CreateStudioPage({ searchParams }) {
     story: typeof sp.story === 'string' ? sp.story : '',
     occ: typeof sp.occ === 'string' ? sp.occ : '',
     name: typeof sp.name === 'string' ? sp.name : '',
+    step: typeof sp.step === 'string' ? sp.step : '',
     from: typeof sp.from === 'string' ? sp.from : '',
     verse: typeof sp.verse === 'string' ? sp.verse : '',
     resume: typeof sp.resume === 'string' ? sp.resume : '',

@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible word counts: how many times each word appears in the full KJV and WEB text */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { words, fmt, headline, METHOD, WORDS_DATE, SITE, bible } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, BarRows, Section, MethodNote } from "@/components/DataBits";
@@ -51,6 +52,10 @@ export default function WordsIndex() {
             </div>
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="words" returnPath="/words" label="Words" />
+        </div>
 
         <Section title="The most frequent words on our list" intro="Every form counted (for example love, loved, loveth), King James Version.">
           <BarRows rows={top.map((w) => ({ label: w.word, value: w.kjv.total, href: `/words/${w.slug}` }))} />

@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/seven-deadly-sins-in-the-bible.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/seven-deadly-sins-in-the-bible.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -97,6 +98,10 @@ export default function SevenDeadlySins() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="seven-deadly-sins-in-the-bible" returnPath="/seven-deadly-sins-in-the-bible" label="Seven Deadly Sins In The Bible" />
+        </div>
 
         <Section id="phrase" title="Is the phrase &quot;seven deadly sins&quot; in the Bible?" intro={`No: "seven deadly", "deadly sin" and "deadly sins" each appear ${D.sevenDeadlyKjv} times in both translations. The word "deadly" is there, ${D.kjv} times in the King James Version and ${D.web} in the World English Bible, and none of those verses uses the word "sin".`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

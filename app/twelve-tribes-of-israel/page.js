@@ -3,6 +3,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Genesis, Numbers and Revelation. Counted by scripts/build-bible-lists.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { LISTS, LISTS_DATE, joinList } from "@/lib/bibleLists";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { getMeaning, NAMES_SOURCE } from "@/lib/bibleNames";
@@ -79,6 +80,10 @@ export default function TwelveTribes() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="twelve-tribes-of-israel" returnPath="/twelve-tribes-of-israel" label="Twelve Tribes Of Israel" />
+        </div>
 
         <Section id="sons" title="The twelve sons of Jacob, in birth order" intro="Genesis 29 and 30 record the births, and Genesis 35:22-26 lists all twelve with their mothers. Each row names the verse where the son is born.">
           <div className="overflow-x-auto rounded-xl border bg-card">

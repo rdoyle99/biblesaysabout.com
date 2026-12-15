@@ -235,7 +235,7 @@ export default async function TopicPage({ params }) {
             </h2>
             <TranslationToggle />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {topicData.verses.slice(0, 6).map((verse, index) => (
+              {topicData.verses.slice(0, 2).map((verse, index) => (
                 <div
                   key={`${verse.reference}-${index}`}
                   className="animate-fade-in-up"
@@ -252,21 +252,22 @@ export default async function TopicPage({ params }) {
             </div>
 
             {!topicData.sensitive ? (
-              <div className="my-10">
+              <div className="my-8">
                 <LessonPackSection
                   slug={topic}
                   kind="topic"
                   returnPath={`/verses/${topic}`}
+                  label={capitalizedTopic}
                   className=""
                 />
               </div>
             ) : null}
 
-            {topicData.verses.length > 6 ? (
+            {topicData.verses.length > 2 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-                {topicData.verses.slice(6).map((verse, index) => (
+                {topicData.verses.slice(2).map((verse, index) => (
                   <div
-                    key={`${verse.reference}-${index + 6}`}
+                    key={`${verse.reference}-${index + 2}`}
                     className="animate-fade-in-up"
                     style={{ animationDelay: `${Math.min(index, 6) * 40}ms` }}
                   >
@@ -278,17 +279,6 @@ export default async function TopicPage({ params }) {
                     />
                   </div>
                 ))}
-              </div>
-            ) : null}
-
-            {!topicData.sensitive ? (
-              <div className="mt-10">
-                <WallArtStudioCard
-                  verses={topicData.verses.slice(0, 24)}
-                  slug={topic}
-                  returnPath={`/verses/${topic}`}
-                  label={capitalizedTopic}
-                />
               </div>
             ) : null}
             <p className="mt-8 text-sm text-muted-foreground text-center">

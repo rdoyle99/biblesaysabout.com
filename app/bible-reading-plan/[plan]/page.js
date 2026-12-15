@@ -7,6 +7,7 @@ import { fmt, SITE } from "@/lib/bibleData";
 import { PLANS, SCOPES, getPlan, buildPlan, planStats, minutesLabel, chaptersFor, PLAN_DATE, PLAN_METHOD } from "@/lib/readingPlan";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import PlanTable from "@/components/PlanTable";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import AmazonPicks from "@/components/AmazonPicks";
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
 
@@ -97,6 +98,14 @@ export default async function PlanPage({ params }) {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard
+            slug={`bible-reading-plan-${slug}`}
+            returnPath={`/bible-reading-plan/${slug}`}
+            label={p.name}
+          />
+        </div>
 
         <Section title={`${p.name}: every day`} intro="Whole chapters in Bible order. Open a block of days to see the readings.">
           <PlanTable plan={plan} />

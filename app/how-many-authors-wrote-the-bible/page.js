@@ -3,6 +3,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    share of the Bible each traditional author's books fill, counted from the full KJV text (scripts/build-authors.mjs) */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import authors from "@/lib/data/authors.json";
 import { getWord, fmt, quoted, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -94,6 +95,10 @@ export default function HowManyAuthors() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-many-authors-wrote-the-bible" returnPath="/how-many-authors-wrote-the-bible" label="How Many Authors Wrote The Bible" />
+        </div>
 
         <Section id="by-book" title="What each book says about who wrote it" intro={`Each row names the KJV verse it relies on, and the build script stops if the name isn't in that verse. The traditional author is the one GotQuestions.org lists for the book. Words are King James Version verse words.`}>
           <p className="mb-4 text-sm text-muted-foreground leading-relaxed">

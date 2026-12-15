@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    where the cities were. Counted and checked by scripts/lists/seven-churches-of-revelation.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/seven-churches-of-revelation.json";
 import { getWord, fmt, books, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -82,6 +83,10 @@ export default function SevenChurches() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="seven-churches-of-revelation" returnPath="/seven-churches-of-revelation" label="Seven Churches Of Revelation" />
+        </div>
 
         <Section id="list" title="The seven churches at a glance" intro={`In the order Revelation 1:11 names them, which is also the order of the letters. Words are counted in the King James Version; the rank runs from longest (1) to shortest (${rows.length}).`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

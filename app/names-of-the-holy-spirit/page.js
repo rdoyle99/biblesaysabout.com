@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/names-of-the-holy-spirit.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/names-of-the-holy-spirit.json";
 import { getWord, fmt, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -138,6 +139,10 @@ export default function NamesOfTheHolySpirit() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="names-of-the-holy-spirit" returnPath="/names-of-the-holy-spirit" label="Names Of The Holy Spirit" />
+        </div>
 
         <Section
           id="names"

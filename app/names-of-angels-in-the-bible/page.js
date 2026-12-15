@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/names-of-angels-in-the-bible.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/names-of-angels-in-the-bible.json";
 import { getWord, fmt, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -133,6 +134,10 @@ export default function NamesOfAngels() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="names-of-angels-in-the-bible" returnPath="/names-of-angels-in-the-bible" label="Names Of Angels In The Bible" />
+        </div>
 
         <Section
           id="names"

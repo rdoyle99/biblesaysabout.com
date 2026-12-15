@@ -167,6 +167,8 @@ export default async function BookPage({ params }) {
           </div>
         </section>
 
+        <LessonPackSection slug={b.slug} kind="book" returnPath={`/books/${b.slug}`} label={b.name} />
+
         <Section
           id="chapters"
           title={b.chapters > 1 ? `Verses in each chapter of ${b.name}` : `Read ${b.name} Chapter 1`}
@@ -179,8 +181,6 @@ export default async function BookPage({ params }) {
             chapterWords={chapterWordsBySlug[b.slug] || []}
           />
         </Section>
-
-        <LessonPackSection slug={b.slug} kind="book" returnPath={`/books/${b.slug}`} />
 
         <Section title={`Longest and shortest verse in ${b.name}`} muted>
           <div className="space-y-4">
@@ -232,19 +232,6 @@ export default async function BookPage({ params }) {
         ) : null}
 
         <FaqSection title={`${b.name}: common questions`} faqs={faqs} />
-
-        <Section>
-          <WallArtStudioCard
-            verses={[
-              { reference: b.first.web.ref, text: b.first.web.text, kjv: b.first.kjv.text, translation: "WEB" },
-              { reference: b.last.web.ref, text: b.last.web.text, kjv: b.last.kjv.text, translation: "WEB" },
-              { reference: b.longestVerse.web.ref, text: b.longestVerse.web.text, kjv: b.longestVerse.kjv.text, translation: "WEB" },
-            ]}
-            slug={b.slug}
-            returnPath={`/books/${b.slug}`}
-            label={b.name}
-          />
-        </Section>
 
         <AmazonPicks
           title={`Study ${b.name}`}

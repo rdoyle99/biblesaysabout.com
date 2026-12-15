@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/twelve-apostles.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/twelve-apostles.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -86,6 +87,10 @@ export default function TwelveApostles() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="twelve-apostles" returnPath="/twelve-apostles" label="Twelve Apostles" />
+        </div>
 
         <Section id="lists" title="The four lists side by side" intro={`The Bible names the twelve four times. The table follows Matthew's order; each cell gives the apostle's place in that list and the King James wording.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

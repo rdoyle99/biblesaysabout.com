@@ -175,7 +175,7 @@ export default function BooksInOrder({ mode }) {
         <div className="max-w-4xl mx-auto px-4 pt-6">
           <StorybookInviteCard slug={m.slug} returnPath={`/${m.slug}`} label={m.h1} />
         </div>
-        <LessonPackSection slug={m.slug} kind="reference" returnPath={`/${m.slug}`} />
+        <LessonPackSection slug={m.slug} kind="reference" returnPath={`/${m.slug}`} receiptOnly />
         {m.groups.map((g, i) => (
           <Section
             key={g.id}

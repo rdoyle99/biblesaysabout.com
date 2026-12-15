@@ -3,6 +3,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
  * Rebuilt hourly so the verse a crawler sees without JavaScript changes too. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import RandomVerseTool from "@/components/RandomVerseTool";
 import { topicPool, everydayPool, EVERYDAY_TOPICS, EXCLUDED_COUNT, poolTopics, bookNames, bibleVerseCount, randomTopicVerse, bookOdds, poolByBook, DATA_GENERATED, POOL_UPDATED, longDate } from "@/lib/verseTool";
 import { bible, fmt, METHOD, SITE } from "@/lib/bibleData";
@@ -109,6 +110,10 @@ export default function RandomBibleVerse() {
             </p>
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="random-bible-verse" returnPath="/random-bible-verse" label="Random Bible Verse" />
+        </div>
 
         <Section id="numbers" title="The generator in numbers" intro="Every figure is counted from the verse text and our topic lists when the site is built.">
           <StatTiles

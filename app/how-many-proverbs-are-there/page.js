@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* How many proverbs are there: chapters, verses and sections of Proverbs counted from the full KJV text (scripts/build-proverbs.mjs) */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import proverbs from "@/lib/data/proverbs.json";
 import { getBook, getWord, bible, fmt, quoted, readingTime, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -69,6 +70,10 @@ export default function HowManyProverbs() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-many-proverbs-are-there" returnPath="/how-many-proverbs-are-there" label="How Many Proverbs Are There" />
+        </div>
 
         <Section id="sections" title="Verses in each section of Proverbs" intro="The book announces its own sections. Each row starts at a verse that says whose words follow, quoted here, and the verse counts add up to the whole book.">
           <div className="overflow-x-auto rounded-xl border bg-card">

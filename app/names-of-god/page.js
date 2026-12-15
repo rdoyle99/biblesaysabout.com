@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* Names of God hub: every name with its Hebrew, Strong's meaning and first verse */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { fmt, SITE } from "@/lib/bibleData";
 import { NAMES_METHOD, GOD_NAMES, getGodName, NAMES_OF_GOD_DATE, STRONGS_SOURCE, STRONGS_NOTE } from "@/lib/namesOfGod";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -73,6 +74,10 @@ export default function NamesOfGod() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="names-of-god" returnPath="/names-of-god" label="Names Of God" />
+        </div>
 
         {groups.map((g, gi) => {
           const rows = GOD_NAMES.filter(g.match);

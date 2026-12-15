@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible names and places with Hitchcock's meaning and our KJV/WEB count, joined from two sources */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { getWord, fmt, headline, METHOD, SITE } from "@/lib/bibleData";
 import { allMeanings, splitMeaning, NAMES_DATE, NAMES_NOTE, NAMES_SOURCE } from "@/lib/bibleNames";
 import { generateBreadcrumbSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -52,6 +53,10 @@ export default function BibleNames() {
             </div>
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="bible-names" returnPath="/bible-names" label="Bible Names" />
+        </div>
 
         <Section title="The most used names and places, with their meanings" intro="Times each appears in the text, headline count from the page for that name.">
           <BarRows rows={top.map((r) => ({ label: `${r.term}: ${r.main.meaning}`, value: r.h.n, href: `/words/${r.slug}` }))} labelWidth="w-48 md:w-72" />

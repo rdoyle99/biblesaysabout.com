@@ -116,7 +116,7 @@ export default function MajorAndMinorProphets() {
           />
         </div>
 
-        <LessonPackSection slug="major-and-minor-prophets" kind="reference" returnPath="/major-and-minor-prophets" />
+        <LessonPackSection slug="major-and-minor-prophets" kind="reference" returnPath="/major-and-minor-prophets" receiptOnly />
 
         <Section id="major" title={`The ${major.length} major prophets`} intro={`Books 23 to 27 of the Old Testament: ${T.major.chapters} chapters and ${fmt(T.major.verses)} verses. ${L.name} is the longest book in the Bible by words in both translations, ${fmt(L.wordsKjv - L.next.wordsKjv)} King James words ahead of ${L.next.name}.`}>
           {table(major, "Major prophet")}

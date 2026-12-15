@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Solomon and not the eldest became king. Counted by scripts/lists/how-many-children-did-david-have.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/how-many-children-did-david-have.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -78,6 +79,10 @@ export default function DavidChildren() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-many-children-did-david-have" returnPath="/how-many-children-did-david-have" label="How Many Children Did David Have" />
+        </div>
 
         <Section id="hebron" title="Who were David's sons born in Hebron?" intro={`Six sons were born to David in Hebron, each to a different mother, in the seven years and six months he reigned there (2 Samuel 3:2-5; 1 Chronicles 3:1-4). Both lists number them, from "the firstborn" to "the sixth".`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

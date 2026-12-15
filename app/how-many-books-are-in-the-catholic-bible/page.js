@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/how-many-books-are-in-the-catholic-bible.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/how-many-books-are-in-the-catholic-bible.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -86,6 +87,10 @@ export default function CatholicBibleBooks() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-many-books-are-in-the-catholic-bible" returnPath="/how-many-books-are-in-the-catholic-bible" label="How Many Books Are In The Catholic Bible" />
+        </div>
 
         <Section id="deuterocanon" title="What are the deuterocanonical books?">
           <p className="leading-relaxed mb-4">

@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/how-many-wives-did-solomon-have.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/how-many-wives-did-solomon-have.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -75,6 +76,10 @@ export default function SolomonWives() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-many-wives-did-solomon-have" returnPath="/how-many-wives-did-solomon-have" label="How Many Wives Did Solomon Have" />
+        </div>
 
         <Section id="verse" title="The verse: 1 Kings 11:3" intro="The number comes from a single verse, the only place the Bible counts Solomon's wives. Both translations give the same figures.">
           <blockquote className="border-l-4 pl-4 italic leading-relaxed">{DATA.key.kjv} <span className="not-italic text-sm text-muted-foreground">(1 Kings 11:3, KJV)</span></blockquote>

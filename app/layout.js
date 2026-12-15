@@ -7,6 +7,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import GlobalStudioBanner from "@/components/studio/GlobalStudioBanner";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getAllTopics, getTotalVerseCount } from "@/lib/verses";
@@ -131,6 +132,7 @@ export default function RootLayout({ children }) {
           <main className="flex-1">
             {children}
           </main>
+          <GlobalStudioBanner />
           <Footer />
           <Toaster position="bottom-right" richColors />
         </TooltipProvider>

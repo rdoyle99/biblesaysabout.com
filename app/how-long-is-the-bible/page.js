@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* How long is the Bible: words, pages and hours, computed from the full KJV and WEB text */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, SITE } from "@/lib/bibleData";
 import { HOW_LONG as H, LIST_DATE } from "@/lib/bookLists";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -76,6 +77,10 @@ export default function HowLongIsTheBible() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-long-is-the-bible" returnPath="/how-long-is-the-bible" label="How Long Is The Bible" />
+        </div>
 
         <Section id="words" title="How many words, pages and hours" intro="Verse text only. KJV and World English Bible counts side by side.">
           <div className="overflow-x-auto rounded-xl border bg-card">

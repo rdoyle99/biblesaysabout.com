@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* How long it takes to read the Bible: word counts from the full KJV and WEB text, timed at measured reading rates */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, DATA_DATE, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import AmazonPicks from "@/components/AmazonPicks";
@@ -139,6 +140,10 @@ export default function ReadingTimePage() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-long-does-it-take-to-read-the-bible" returnPath="/how-long-does-it-take-to-read-the-bible" label="How Long Does It Take To Read The Bible" />
+        </div>
 
         <Section title="Bible reading time calculator" intro="Pick a book or section, your pace and how many minutes a day you can read.">
           <ReadingCalculator selections={selections} />

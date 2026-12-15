@@ -9,6 +9,7 @@ import {
 import { generateBreadcrumbSchema, combineSchemas } from "@/lib/schema";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 export async function generateStaticParams() {
   return Object.keys(topicCategories).map((category) => ({ category }));
@@ -75,6 +76,14 @@ export default async function CategoryPage({ params }) {
             </div>
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard
+            slug={`topics-${category}`}
+            returnPath={`/topics/${category}`}
+            label={data.name}
+          />
+        </div>
 
         <section className="py-12">
           <div className="max-w-6xl mx-auto px-4">

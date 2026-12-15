@@ -3,6 +3,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    spared, and who the text says hardened Pharaoh's heart. Counted by scripts/build-bible-lists.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { LISTS, LISTS_DATE, joinList } from "@/lib/bibleLists";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -89,6 +90,10 @@ export default function TenPlagues() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="ten-plagues-of-egypt" returnPath="/ten-plagues-of-egypt" label="Ten Plagues Of Egypt" />
+        </div>
 
         <Section id="list" title="The plagues in order" intro="Each row gives the passage, how long the King James account is, how Moses was sent, what the magicians did, whether the text says Israel was spared, and what the text says about Pharaoh's heart at the end of it.">
           <div className="overflow-x-auto rounded-xl border bg-card">

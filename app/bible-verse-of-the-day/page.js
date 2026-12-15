@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
  * /api/votd reports the same verse for the data-status check. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { verseOfTheDay, todayKey, longDate, shiftKey, everydayPool, EVERYDAY_TOPICS, EXCLUDED_COUNT, POOL_UPDATED } from "@/lib/verseTool";
 import { fmt, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, combineSchemas } from "@/lib/schema";
@@ -116,6 +117,10 @@ export default function BibleVerseOfTheDay() {
             <p className="mt-6 text-lg leading-relaxed">{ANSWER}</p>
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="bible-verse-of-the-day" returnPath="/bible-verse-of-the-day" label="Bible Verse Of The Day" />
+        </div>
 
         <Section id="this-week" title="Verses from the past week" intro="The six days before today, newest first. The same date always gives the same verse.">
           <ul className="space-y-3">

@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Every row is checked against the KJV verse it cites by scripts/lists/kings-of-israel-and-judah.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/kings-of-israel-and-judah.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -119,6 +120,10 @@ export default function KingsOfIsraelAndJudah() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="kings-of-israel-and-judah" returnPath="/kings-of-israel-and-judah" label="Kings Of Israel And Judah" />
+        </div>
 
         <Section id="united" title="The united kingdom: Saul, David and Solomon" intro="The first three kings ruled over all Israel, the twelve tribes together. Each reigned forty years by the Bible's count.">
           <KingTable rows={DATA.united} caption="Kings of the united kingdom of Israel" />

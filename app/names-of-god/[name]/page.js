@@ -3,6 +3,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { books, fmt, SITE } from "@/lib/bibleData";
 import { getVersesByTopic } from "@/lib/verses";
 import { NAMES_METHOD, GOD_NAMES, getGodName, STRONGS_READ, TR_NAME, TR_SHORT, NAMES_OF_GOD_DATE, STRONGS_SOURCE, STRONGS_NOTE } from "@/lib/namesOfGod";
@@ -164,6 +165,15 @@ export default async function GodNamePage({ params }) {
             <StatTiles stats={tiles} />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard
+            slug={`names-of-god-${n.slug}`}
+            returnPath={`/names-of-god/${n.slug}`}
+            label={n.name}
+            verses={n.first?.ref ? [{ reference: n.first.ref }] : []}
+          />
+        </div>
 
         <Section title={`What ${n.name} means`} intro={n.why}>
           <div className="overflow-x-auto rounded-xl border bg-card">

@@ -6,8 +6,11 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
+import { Sparkles } from "lucide-react";
+import { matchStoryContextForPage } from "@/lib/studio/config";
+import { trackStudioGoal } from "@/lib/studio/trackClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -24,6 +27,21 @@ import {
 
 export default function HeaderClient({ topics: topicList }) {
   const router = useRouter();
+  const pathname = usePathname() || "/";
+  const hideStudioBar = [
+    "/create",
+    "/studio",
+    "/club",
+    "/thanks",
+    "/order",
+    "/watch",
+    "/admin",
+  ].some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const navCtx = matchStoryContextForPage({
+    slug: pathname.replace(/^\/+/, ""),
+    returnPath: pathname,
+  });
+  const ribbonHref = `/create?story=${navCtx.storyId}&occ=${navCtx.occasionId}&from=${encodeURIComponent(pathname)}`;
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -106,6 +124,7 @@ export default function HeaderClient({ topics: topicList }) {
   };
 
   return (
+    <>
     <header
       className={`sticky top-0 z-50 w-full transition-all duration-300 ${
         scrolled
@@ -187,6 +206,25 @@ export default function HeaderClient({ topics: topicList }) {
               <span className="text-xs">⌘</span>K
             </kbd>
           </Button>
+
+          {/* Mobile Always-Visible 3D Bible Movie CTA Pill */}
+          {!hideStudioBar && (
+            <Link
+              href={ribbonHref}
+              onClick={() =>
+                trackStudioGoal("cta_click", {
+                  stepId: "mobile_header_pill",
+                  entryPage: pathname,
+                  storySlug: navCtx.storyId,
+                  occasion: navCtx.occasionId,
+                })
+              }
+              className="md:hidden inline-flex items-center gap-1 rounded-full bg-[#16213E] text-white text-xs font-bold px-3 py-1.5 shadow-sm whitespace-nowrap touch-manipulation"
+            >
+              <Sparkles className="w-3 h-3 text-[#E9C46A]" />
+              <span>3D Bible Movie</span>
+            </Link>
+          )}
 
           {/* Mobile Search Button */}
           <Button
@@ -431,5 +469,34 @@ export default function HeaderClient({ topics: topicList }) {
         </Command>
       </CommandDialog>
     </header>
+    {!hideStudioBar && (
+      <div className="bg-[#16213E] text-[#FAF6F0] border-b border-[#2B3A55]">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-center">
+          <img
+            src="/samples/story-nativity.jpg"
+            alt=""
+            className="hidden sm:inline-block w-6 h-6 rounded-md object-cover border border-[#E9C46A]/60 shrink-0"
+          />
+          <span className="font-medium leading-snug">
+            <strong className="text-[#E9C46A]">Christmas Gift Idea:</strong> Put your child or grandchild inside a 3D animated Bible movie &amp; song (instant printable Golden Gift Ticket).
+          </span>
+          <Link
+            href={ribbonHref}
+            onClick={() =>
+              trackStudioGoal("cta_click", {
+                stepId: "top_ribbon",
+                entryPage: pathname,
+                storySlug: navCtx.storyId,
+                occasion: navCtx.occasionId,
+              })
+            }
+            className="inline-flex items-center gap-1 rounded-full bg-[#E9C46A] hover:bg-[#F3D382] text-[#16213E] font-bold text-xs px-3 py-1 transition-colors whitespace-nowrap touch-manipulation"
+          >
+            Preview Free 3D Poster
+          </Link>
+        </div>
+      </div>
+    )}
+    </>
   );
 }

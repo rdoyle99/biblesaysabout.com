@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    and what the Bible itself counts. Counted by scripts/lists/613-commandments.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/613-commandments.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -76,6 +77,10 @@ export default function SixHundredThirteenCommandments() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="613-commandments" returnPath="/613-commandments" label="613 Commandments" />
+        </div>
 
         <Section id="books" title="Where the 613 commandments come from, book by book" intro={`Every one of the ${DATA.total} comes from the five books of Moses. Leviticus and Deuteronomy together supply ${B.Leviticus.count + B.Deuteronomy.count}, ${share(B.Leviticus.count + B.Deuteronomy.count)} of the list. Genesis supplies only ${B.Genesis.count}.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

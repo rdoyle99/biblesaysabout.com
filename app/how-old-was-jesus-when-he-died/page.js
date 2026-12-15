@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/how-old-was-jesus-when-he-died.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/how-old-was-jesus-when-he-died.json";
 import { getWord, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -71,6 +72,10 @@ export default function HowOldWasJesusWhenHeDied() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="how-old-was-jesus-when-he-died" returnPath="/how-old-was-jesus-when-he-died" label="How Old Was Jesus When He Died" />
+        </div>
 
         <Section id="verses" title="Every verse that gives Jesus an age" intro={`Only ${DATA.ages.length} verses in the four Gospels give Jesus an age, and none of them is at his death. The other ${DATA.otherAgeVerses.length} Gospel verses with an age in them are about other people.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

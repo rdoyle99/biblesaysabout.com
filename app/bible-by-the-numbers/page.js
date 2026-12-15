@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* The Bible by the numbers: verses, chapters, words, and the longest, shortest and middle verse and chapter */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { books, bible, totals, fmt, METHOD, DATA_DATE, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import AmazonPicks from "@/components/AmazonPicks";
@@ -90,6 +91,10 @@ export default function BibleByTheNumbers() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="bible-by-the-numbers" returnPath="/bible-by-the-numbers" label="Bible By The Numbers" />
+        </div>
 
         <Section id="verses" title={faqs[0].q} intro={faqs[0].a}>
           <BarRows

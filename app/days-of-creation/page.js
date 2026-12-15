@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    common readings of the days. Counted by scripts/lists/days-of-creation.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/days-of-creation.json";
 import { getWord, fmt, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -74,6 +75,10 @@ export default function DaysOfCreation() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="days-of-creation" returnPath="/days-of-creation" label="Days Of Creation" />
+        </div>
 
         <Section id="list" title="What God made on each day" intro={`The seven days run from Genesis 1:3 to 2:3. Genesis 1:1-2 comes first: God creates "the heaven and the earth", and the earth is "without form, and void" (the WEB says "formless and empty"). The days then give it form and fill it.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

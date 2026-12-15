@@ -2,6 +2,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible trivia questions and answers: every answer is a count from the full KJV and WEB text, linked to the page that holds the data */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { books, otBooks, ntBooks, bible, totals, getWord, fmt, SITE, METHOD, DATA_DATE } from "@/lib/bibleData";
 import { HOW_LONG as H, OT_GROUPS, NT_GROUPS, LIST_DATE } from "@/lib/bookLists";
 import rankings from "@/lib/data/bible-rankings.json";
@@ -144,6 +145,10 @@ export default function BibleTrivia() {
             </div>
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="bible-trivia-questions" returnPath="/bible-trivia-questions" label="Bible Trivia Questions" />
+        </div>
 
         {SECTIONS.map((s, i) => (
           <Section key={s.id} id={s.id} title={s.title} muted={i % 2 === 1}>

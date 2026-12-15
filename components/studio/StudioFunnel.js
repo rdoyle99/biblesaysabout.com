@@ -47,7 +47,8 @@ export default function StudioFunnel({ initialQuery = {} }) {
     : 'christmas';
 
   // Step state: 1 = Story & Name, 2 = Photo or Lookalike, 3 = Drawing / Portrait + Poster + Email, 4 = Offer & Checkout
-  const [step, setStep] = useState(1);
+  const fastTrackStep2 = Boolean(initialQuery.name && initialQuery.name.trim() && initialQuery.step === '2');
+  const [step, setStep] = useState(fastTrackStep2 ? 2 : 1);
   const [storySlug, setStorySlug] = useState(initStory);
   const [occasion, setOccasion] = useState(initOcc);
   const [childName, setChildName] = useState(initialQuery.name || '');
@@ -135,7 +136,7 @@ export default function StudioFunnel({ initialQuery = {} }) {
     if (!startedTracked.current) {
       startedTracked.current = true;
       trackStudioGoal('studio_start', {
-        stepId: 'landing',
+        stepId: fastTrackStep2 ? 'fast_track_step2' : 'landing',
         storySlug: initStory,
         occasion: initOcc,
         entryPage: attr.entry_page,

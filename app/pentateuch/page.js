@@ -4,6 +4,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
    Counted by scripts/lists/pentateuch.mjs. */
 
 import Link from "next/link";
+import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import DATA from "@/lib/data/lists/pentateuch.json";
 import { getWord, fmt, readingTime, METHOD, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -85,6 +86,10 @@ export default function Pentateuch() {
             />
           </div>
         </section>
+
+        <div className="max-w-4xl mx-auto px-4 pt-6">
+          <StorybookInviteCard slug="pentateuch" returnPath="/pentateuch" label="Pentateuch" />
+        </div>
 
         <Section id="books" title="The five books, sized" intro={`The five books are ${pct(5, OT.books)}% of the Old Testament's books but ${S.otWordsKjv}% of its words, because each one is long. ${DATA.longest.name} alone is the ${DATA.longest.otRank}th-longest book of the Old Testament, and even ${DATA.shortest.name}, the shortest of the five, ranks ${DATA.shortest.otRank}th of ${OT.books}.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">
