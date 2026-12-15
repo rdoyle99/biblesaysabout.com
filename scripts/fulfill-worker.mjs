@@ -705,18 +705,27 @@ export async function renderFullOrder(order, { useTregI2v = true, forceSong = fa
       delivered_at: new Date().toISOString(),
     });
 
+    const videoBytes = fs.statSync(finalMp4).size;
+    console.log(
+      `[fulfill] Uploaded R2 deliverables for ${order.order_number}: video=${videoKey} (${(videoBytes / 1048576).toFixed(2)} MB), song=${songR2Key || 'none'}, storybook=${storybookKey || 'none'}, ticket=${giftTicketKey || 'none'}`
+    );
+
     if (order.email) {
       const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.biblesaysabout.com').replace(/\/$/, '');
-      await sendFilmDeliveredEmail({
+      const watchUrl = `${base}/watch/${order.gift_token}`;
+      const mailRes = await sendFilmDeliveredEmail({
         to: order.email,
         childName,
         title: script.title,
         orderUrl: `${base}/order?o=${order.id}&k=${order.client_token}`,
-        watchUrl: `${base}/watch/${order.gift_token}`,
+        watchUrl,
       });
+      console.log(
+        `[fulfill] Resend delivery email (${mailRes?.ok ? `ok id=${mailRes.id}` : `failed`}) -> ${order.email} | TV watch link: ${watchUrl}`
+      );
     }
 
-    console.log(`[fulfill] Delivered ${order.order_number} (${Math.round(totalVideoDur)}s)`);
+    console.log(`[fulfill] DELIVERED ${order.order_number} (${Math.round(totalVideoDur)}s, ${(videoBytes / 1048576).toFixed(2)} MB)`);
     return deliverables;
   } finally {
     fs.rmSync(workDir, { recursive: true, force: true });
