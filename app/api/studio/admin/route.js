@@ -1,10 +1,6 @@
-// Funnel & Meta Ad War Room API (/api/studio/admin) for Bible Says About Storybook Studio & Club.
-// Groups conversion funnel by:
-// - page (organic biblesaysabout.com entry page, e.g. /bible-reading-plan, /words/peace, /how-tall-was-goliath)
-// - story (nativity, noah, david, daniel)
-// - occasion (christmas, baptism, birthday, sunday_school, easter)
-// - ad (Meta Christmas Grandparent Gift ad_id / utm_content with KILL / HOLD / SCALE verdicts)
+// Funnel, Fulfillment Queue & Meta Ad War Room API (/api/studio/admin) for Bible Says About Storybook Studio & Club.
 import { sbFetch } from '@/lib/studio/db';
+import { mediaUrl } from '@/lib/studio/r2';
 import { json, tokensMatch } from '@/lib/studio/orders';
 
 export const runtime = 'nodejs';
@@ -41,7 +37,10 @@ function verdictFor(m) {
   if (m.spendCents >= 2000 && (m.posterLeads === 0 || (m.leadCpaCents !== null && m.leadCpaCents > 400))) {
     return 'KILL_NO_LEADS';
   }
-  if (m.spendCents === 0 && m.posterLeads >= 5 && m.paidOrders >= 1) return 'ORGANIC_READY_FOR_ADS';
+  if (m.impressions >= 1000 && m.ctrPct !== null && m.ctrPct < 1) return 'KILL_LOW_CTR';
+  if (m.spendCents === 0 && (m.paidOrders >= 1 || (m.posterLeads >= 5 && m.checkoutOpens >= 1))) {
+    return 'READY_FOR_ADS';
+  }
   return 'OBSERVING';
 }
 
@@ -57,6 +56,7 @@ const blank = (key) => ({
   paidOrders: 0,
   clubSubscribes: 0,
   movieRevenueCents: 0,
+  clubCashCents: 0,
   clubMrrCents: 0,
   spendCents: 0,
   impressions: 0,
@@ -67,18 +67,18 @@ const blank = (key) => ({
 export async function GET(req) {
   if (!authed(req)) return json({ ok: false, error: 'unauthorized' }, 401);
   const sp = new URL(req.url).searchParams;
-  const hours = [6, 24, 48, 168, 720].includes(Number(sp.get('hours'))) ? Number(sp.get('hours')) : 48;
+  const hours = [3, 6, 24, 48, 168, 720].includes(Number(sp.get('hours'))) ? Number(sp.get('hours')) : 24;
   const group = GROUPS[sp.get('group')] ? sp.get('group') : 'page';
   const col = GROUPS[group];
   const since = new Date(Date.now() - hours * 3600 * 1000).toISOString();
 
   try {
-    const [events, orders, clubs, spend] = await Promise.all([
+    const [events, orders, clubs, spend, activeQueue, recentPreviewsRaw] = await Promise.all([
       fetchAll(
         `bsa_events?created_at=gte.${since}&is_bot=eq.false&select=visitor_id,event_name,entry_page,story_slug,occasion,ad_id,utm_content,order_id&order=id.asc`
       ),
       fetchAll(
-        `bsa_orders?paid_at=gte.${since}&is_bot=eq.false&select=id,order_number,child_name,tier_id,amount_cents,entry_page,story_slug,occasion,has_photo,attribution_json,paid_at&order=paid_at.desc`
+        `bsa_orders?paid_at=gte.${since}&is_bot=eq.false&select=id,order_number,client_token,gift_token,status,child_name,tier_id,amount_cents,email,entry_page,story_slug,occasion,has_photo,poster_json,deliverables_json,render_state,attribution_json,paid_at,delivered_at&order=paid_at.desc`
       ),
       fetchAll(
         `bsa_club_subscriptions?created_at=gte.${since}&select=id,email,plan_id,status,source,entry_page,amount_cents,created_at&order=created_at.desc`
@@ -86,6 +86,12 @@ export async function GET(req) {
       fetchAll(
         `bsa_ad_spend?window_end=gte.${since}&select=ad_id,ad_name,spend_cents,impressions,link_clicks&order=window_start.asc`
       ),
+      sbFetch(
+        'bsa_orders?paid_at=not.is.null&is_bot=eq.false&select=id,status,render_state&order=paid_at.desc&limit=200'
+      ).catch(() => []),
+      sbFetch(
+        `bsa_orders?created_at=gte.${since}&is_bot=eq.false&poster_json=not.is.null&select=id,order_number,status,child_name,story_slug,occasion,has_photo,entry_page,email,poster_json,characters_json,amount_cents,tier_id,created_at&order=created_at.desc&limit=24`
+      ).catch(() => []),
     ]);
 
     const rows = new Map();
@@ -141,35 +147,42 @@ export async function GET(req) {
       const k = group === 'page' ? c.entry_page || '/club' : group === 'ad' ? 'organic' : c.source || 'club';
       const r = row(k);
       r.clubSubscribes += 1;
+      r.clubCashCents += c.amount_cents || 0;
       const mrr = c.plan_id === 'annual' ? Math.round((c.amount_cents || 3900) / 12) : c.amount_cents || 999;
       r.clubMrrCents += mrr;
     }
 
+    const adNames = {};
     for (const s of spend) {
       const key = group === 'ad' ? s.ad_id || s.ad_name : '(paid social)';
       const r = row(key);
       r.spendCents += s.spend_cents || 0;
       r.impressions += s.impressions || 0;
       r.linkClicks += s.link_clicks || 0;
+      if (s.ad_id && s.ad_name) adNames[s.ad_id] = s.ad_name;
     }
 
     const breakdown = [...rows.values()]
       .map((r) => {
         const { _visitors, ...m } = r;
         m.visitors = _visitors.size;
+        m.name = group === 'ad' ? adNames[m.key] || null : null;
+        m.totalCashCents = m.movieRevenueCents + m.clubCashCents;
         m.leadToSalePct = m.posterLeads ? Math.round((m.paidOrders / m.posterLeads) * 1000) / 10 : null;
         m.startToPreviewPct = m.studioStarts
           ? Math.round((m.characterPreviews / m.studioStarts) * 1000) / 10
           : null;
+        m.ctrPct = m.impressions ? Math.round((m.linkClicks / m.impressions) * 10000) / 100 : null;
         m.leadCpaCents = m.spendCents && m.posterLeads ? Math.round(m.spendCents / m.posterLeads) : null;
         m.purchaseCpaCents = m.spendCents && m.paidOrders ? Math.round(m.spendCents / m.paidOrders) : null;
-        m.roas = m.spendCents ? Math.round((m.movieRevenueCents / m.spendCents) * 100) / 100 : null;
+        m.roas = m.spendCents ? Math.round((m.totalCashCents / m.spendCents) * 100) / 100 : null;
         m.verdict = verdictFor(m);
         return m;
       })
       .sort(
         (a, b) =>
-          b.movieRevenueCents + b.clubMrrCents * 12 - (a.movieRevenueCents + a.clubMrrCents * 12) ||
+          b.spendCents - a.spendCents ||
+          b.totalCashCents - a.totalCashCents ||
           b.studioStarts - a.studioStarts ||
           b.ctaClicks - a.ctaClicks
       );
@@ -187,8 +200,11 @@ export async function GET(req) {
           'paidOrders',
           'clubSubscribes',
           'movieRevenueCents',
+          'clubCashCents',
           'clubMrrCents',
           'spendCents',
+          'impressions',
+          'linkClicks',
         ]) {
           t[k] += m[k];
         }
@@ -205,16 +221,85 @@ export async function GET(req) {
         paidOrders: 0,
         clubSubscribes: 0,
         movieRevenueCents: 0,
+        clubCashCents: 0,
         clubMrrCents: 0,
         spendCents: 0,
+        impressions: 0,
+        linkClicks: 0,
       }
     );
+    totals.totalCashCents = totals.movieRevenueCents + totals.clubCashCents;
+    totals.startToPreviewPct = totals.studioStarts
+      ? Math.round((totals.characterPreviews / totals.studioStarts) * 1000) / 10
+      : null;
     totals.leadToSalePct = totals.posterLeads
       ? Math.round((totals.paidOrders / totals.posterLeads) * 1000) / 10
+      : null;
+    totals.leadCpaCents = totals.spendCents && totals.posterLeads
+      ? Math.round(totals.spendCents / totals.posterLeads)
+      : null;
+    totals.purchaseCpaCents = totals.spendCents && totals.paidOrders
+      ? Math.round(totals.spendCents / totals.paidOrders)
+      : null;
+    totals.roas = totals.spendCents
+      ? Math.round((totals.totalCashCents / totals.spendCents) * 100) / 100
       : null;
     totals.photoShareOfOrdersPct = orders.length
       ? Math.round((orders.filter((o) => o.has_photo).length / orders.length) * 100)
       : null;
+    totals.accountGate =
+      totals.spendCents >= 25000 && totals.paidOrders === 0 ? 'PAUSE_ALL_DIAGNOSE_FUNNEL' : null;
+
+    const queueHealth = {
+      scriptReview: 0,
+      queuedOrRendering: 0,
+      delivered: 0,
+      quarantined: 0,
+    };
+    for (const q of activeQueue || []) {
+      if (q.render_state?.quarantined) queueHealth.quarantined += 1;
+      else if (q.status === 'delivered') queueHealth.delivered += 1;
+      else if (q.status === 'queued_for_render' || q.status === 'rendering') queueHealth.queuedOrRendering += 1;
+      else if (q.status === 'script_review' || q.status === 'paid') queueHealth.scriptReview += 1;
+    }
+
+    const recentPreviews = (recentPreviewsRaw || [])
+      .filter((p) => p.poster_json?.r2Key)
+      .slice(0, 12)
+      .map((p) => ({
+        id: p.id,
+        orderNumber: p.order_number,
+        status: p.status,
+        childName: p.child_name || 'Child',
+        storySlug: p.story_slug || 'nativity',
+        occasion: p.occasion || 'christmas',
+        hasPhoto: Boolean(p.has_photo),
+        entryPage: p.entry_page || '/create',
+        email: p.email || null,
+        posterUrl: mediaUrl(p.poster_json.r2Key),
+        portraitUrl: p.characters_json?.[0]?.r2Key ? mediaUrl(p.characters_json[0].r2Key) : null,
+        createdAt: p.created_at,
+      }));
+
+    const recentOrders = orders.slice(0, 20).map((o) => ({
+      id: o.id,
+      orderNumber: o.order_number,
+      status: o.status,
+      quarantined: Boolean(o.render_state?.quarantined),
+      childName: o.child_name || 'Child',
+      storySlug: o.story_slug || 'nativity',
+      occasion: o.occasion || 'christmas',
+      tierId: o.tier_id || 'heirloom',
+      amountCents: o.amount_cents || 0,
+      email: o.email || null,
+      entryPage: o.entry_page || '/create',
+      hasPhoto: Boolean(o.has_photo),
+      posterUrl: o.poster_json?.r2Key ? mediaUrl(o.poster_json.r2Key) : null,
+      watchUrl: o.gift_token ? `/watch/${o.gift_token}` : null,
+      orderUrl: o.client_token ? `/order?o=${o.id}&k=${o.client_token}` : null,
+      paidAt: o.paid_at,
+      deliveredAt: o.delivered_at,
+    }));
 
     return json({
       ok: true,
@@ -223,12 +308,65 @@ export async function GET(req) {
       since,
       generatedAt: new Date().toISOString(),
       totals,
+      queueHealth,
       breakdown,
-      recentOrders: orders.slice(0, 15),
+      recentOrders,
+      recentPreviews,
       recentClubs: clubs.slice(0, 15),
     });
   } catch (err) {
     console.error('[studio/admin] failed:', err.message);
     return json({ ok: false, error: err.message.slice(0, 200) }, 500);
   }
+}
+
+export async function POST(req) {
+  if (!authed(req)) return json({ ok: false, error: 'unauthorized' }, 401);
+  let body;
+  try {
+    body = await req.json();
+  } catch {
+    return json({ ok: false, error: 'Invalid JSON.' }, 400);
+  }
+  const list = Array.isArray(body?.snapshots) ? body.snapshots : body?.adId ? [body] : [];
+  if (!list.length) return json({ ok: false, error: 'No snapshots.' }, 400);
+  let saved = 0;
+  const errors = [];
+  for (const s of list.slice(0, 500)) {
+    const adId = String(s.adId || s.ad_id || '').trim();
+    const ws = s.windowStart || s.window_start;
+    const we = s.windowEnd || s.window_end;
+    if (!adId || !ws || Number.isNaN(Date.parse(ws))) {
+      errors.push({ adId, error: 'adId and windowStart required' });
+      continue;
+    }
+    const wsIso = new Date(ws).toISOString();
+    try {
+      await sbFetch(`bsa_ad_spend?ad_id=eq.${encodeURIComponent(adId)}&window_start=eq.${encodeURIComponent(wsIso)}`, {
+        method: 'DELETE',
+      });
+      await sbFetch('bsa_ad_spend', {
+        method: 'POST',
+        body: {
+          ad_id: adId,
+          ad_name: s.adName || s.ad_name || null,
+          adset_name: s.adsetName || s.adset_name || null,
+          campaign_name: s.campaignName || s.campaign_name || null,
+          window_start: wsIso,
+          window_end: we && !Number.isNaN(Date.parse(we)) ? new Date(we).toISOString() : null,
+          spend_cents: Math.round(Number(s.spendCents ?? s.spend_cents ?? 0)) || 0,
+          impressions: Math.round(Number(s.impressions || 0)) || 0,
+          link_clicks: Math.round(Number(s.linkClicks ?? s.link_clicks ?? 0)) || 0,
+          meta_leads: Math.round(Number(s.metaLeads ?? s.meta_leads ?? 0)) || 0,
+          meta_purchases: Math.round(Number(s.metaPurchases ?? s.meta_purchases ?? 0)) || 0,
+          raw_json: s.raw || s.raw_json || null,
+        },
+        prefer: 'return=minimal',
+      });
+      saved += 1;
+    } catch (err) {
+      errors.push({ adId, error: err.message.slice(0, 160) });
+    }
+  }
+  return json({ ok: errors.length === 0, saved, errors });
 }
