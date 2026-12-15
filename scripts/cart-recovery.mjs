@@ -25,12 +25,13 @@ loadLocalEnv();
 
 import { sbFetch, updateOrder } from '../lib/studio/db.js';
 import { mediaUrl } from '../lib/studio/r2.js';
-import { sendCartRecoveryEmail } from '../lib/studio/emails.js';
+import { sendCartRecoveryEmail, sendOpsAlertEmail } from '../lib/studio/emails.js';
 
 async function main() {
   const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.biblesaysabout.com').replace(/\/$/, '');
+  const maxAge48h = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
   const drafts = await sbFetch(
-    'bsa_orders?status=eq.draft&email=not.is.null&is_bot=eq.false&cart_emails_sent=lt.2&order=created_at.desc&limit=50'
+    `bsa_orders?status=eq.draft&email=not.is.null&is_bot=eq.false&cart_emails_sent=lt.2&created_at=gte.${encodeURIComponent(maxAge48h)}&order=created_at.desc&limit=50`
   );
   let sent = 0;
   const now = Date.now();
@@ -74,7 +75,11 @@ async function main() {
   console.log(`[cart-recovery] processed ${(drafts || []).length} drafts, sent ${sent} recovery emails.`);
 }
 
-main().catch((err) => {
+main().catch(async (err) => {
   console.error('[cart-recovery] error:', err.message);
+  await sendOpsAlertEmail({
+    subject: 'cart-recovery error',
+    text: err.stack || err.message,
+  }).catch(() => {});
   process.exit(1);
 });

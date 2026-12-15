@@ -44,7 +44,7 @@ import { putR2, getR2Buffer } from '../lib/studio/r2.js';
 import { getStoryConfig, getOccasionConfig, getTierConfig } from '../lib/studio/config.js';
 import { generateMovieScript, synthesizeNarration } from '../lib/studio/ai.js';
 import { generateStorybookPdf, generateGiftTicketPdf } from '../lib/studio/pdfs.js';
-import { sendFilmDeliveredEmail } from '../lib/studio/emails.js';
+import { sendFilmDeliveredEmail, sendScriptReadyEmail, sendOpsAlertEmail } from '../lib/studio/emails.js';
 import { renderCinemaTitlePng } from './title-card.mjs';
 
 export const FFMPEG = ['/usr/local/bin/ffmpeg', '/opt/homebrew/bin/ffmpeg'].find((p) => fs.existsSync(p)) || 'ffmpeg';
@@ -447,20 +447,78 @@ export async function renderFullOrder(order, { useTregI2v = true, forceSong = fa
       { stdio: 'ignore' }
     );
 
-    let songR2Key = null;
+    let songR2Key = renderState.songKey || null;
     const localSongMp3 = path.join(workDir, 'blessing-song.mp3');
     if (wantSong) {
-      try {
-        const songPrompt =
+      if (songR2Key) {
+        try {
+          fs.writeFileSync(localSongMp3, (await getR2Buffer(songR2Key)).buffer);
+        } catch {
+          songR2Key = null;
+        }
+      }
+      if (!songR2Key) {
+        const primaryPrompt =
           `Warm, joyful acoustic folk-worship lullaby and family blessing song with clear, tender human vocals, fingerpicked acoustic guitar, soft piano, and strings. ` +
           `Singing a personal Scripture blessing over a child named ${childName}. Lyrics:\n` +
           (script.songLyrics ||
-            `Verse 1:\nLittle ${childName}, walk inside God's light tonight.\nChorus:\nThe Lord bless you and keep you, ${childName}, and give you peace.`);
-        const { buffer: songBuf } = generateCustomSongViaTreg({ promptText: songPrompt, outMp3Path: localSongMp3 });
-        songR2Key = `bsa/orders/${order.id}/blessing-song.mp3`;
-        await putR2(songR2Key, songBuf, 'audio/mpeg');
-      } catch (err) {
-        console.warn('[fulfill] Custom blessing song generation warning:', err.message);
+            `Verse 1:\nLittle ${childName}, walk inside God's light tonight.\nChorus:\nMay God watch over you and keep you, ${childName}, and fill your heart with peace.`);
+        try {
+          const { buffer: songBuf } = generateCustomSongViaTreg({ promptText: primaryPrompt, outMp3Path: localSongMp3 });
+          songR2Key = `bsa/orders/${order.id}/blessing-song.mp3`;
+          await putR2(songR2Key, songBuf, 'audio/mpeg');
+          renderState.songKey = songR2Key;
+        } catch (err1) {
+          console.warn('[fulfill] Blessing song primary attempt warning, retrying original lyrics:', err1.message);
+          try {
+            const retryPrompt =
+              `Warm acoustic folk-worship lullaby with gentle human vocals, fingerpicked guitar, and soft piano singing an original family blessing for ${childName}. Lyrics:\n` +
+              `Verse 1:\nSweet ${childName}, step into the golden morning light,\nHeld in grace through every shadow of the night.\n` +
+              `Chorus:\n${order.gift_giver || 'From your family'} we pray peace around your days,\nWalk in kindness, joy, and courage all your ways, dear ${childName}.`;
+            const { buffer: songBuf2 } = generateCustomSongViaTreg({ promptText: retryPrompt, outMp3Path: localSongMp3 });
+            songR2Key = `bsa/orders/${order.id}/blessing-song.mp3`;
+            await putR2(songR2Key, songBuf2, 'audio/mpeg');
+            renderState.songKey = songR2Key;
+          } catch (err2) {
+            console.warn('[fulfill] Lyria fallback to narrated worship blessing:', err2.message);
+            try {
+              const spoken = await synthesizeNarration(
+                `${childName}, this blessing is ${order.gift_giver || 'from your family'}. May God bless you and keep you, shine His light upon your path, and give you peace all the days of your life.`
+              );
+              const spokenMp3 = path.join(workDir, 'blessing-voice.mp3');
+              fs.writeFileSync(spokenMp3, spoken);
+              const vDur = probeDurationSec(spokenMp3) + 4.0;
+              const bPath = await ensureOrchestralBed(path.join(workDir, 'song-bed.mp3'), vDur + 4);
+              execFileSync(
+                FFMPEG,
+                [
+                  '-y',
+                  '-i',
+                  spokenMp3,
+                  '-i',
+                  bPath,
+                  '-filter_complex',
+                  `[0:a]adelay=1200|1200,volume=1.2,apad=whole_dur=${vDur.toFixed(2)}[vo];` +
+                    `[1:a]volume=0.35,atrim=0:${vDur.toFixed(2)},afade=t=in:st=0:d=1.0,afade=t=out:st=${(vDur - 2.0).toFixed(2)}:d=2.0[bg];` +
+                    `[vo][bg]amix=inputs=2:duration=first[aout]`,
+                  '-map',
+                  '[aout]',
+                  '-c:a',
+                  'libmp3lame',
+                  '-b:a',
+                  '160k',
+                  localSongMp3,
+                ],
+                { stdio: 'ignore' }
+              );
+              songR2Key = `bsa/orders/${order.id}/blessing-song.mp3`;
+              await putR2(songR2Key, fs.readFileSync(localSongMp3), 'audio/mpeg');
+              renderState.songKey = songR2Key;
+            } catch (err3) {
+              console.warn('[fulfill] Blessing song fallback failed:', err3.message);
+            }
+          }
+        }
       }
     }
 
@@ -665,35 +723,161 @@ export async function renderFullOrder(order, { useTregI2v = true, forceSong = fa
   }
 }
 
-async function pollOnce() {
+async function pollCycle({ useTregI2v = true, forceSong = false } = {}) {
   const nowIso = new Date().toISOString();
-  // 1. Auto-approve expired script_review orders
+
+  // 0. Watchdog: heal any paid order older than 5 minutes whose script_json never finished generating
+  const missingScriptCutoff = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  const stuckScript = await sbFetch(
+    `bsa_orders?paid_at=not.is.null&paid_at=lte.${encodeURIComponent(missingScriptCutoff)}&script_json=is.null&limit=5`
+  ).catch(() => []);
+  for (const row of stuckScript || []) {
+    console.log(`[fulfill] Healing missing script for paid order ${row.order_number}`);
+    const script = await generateMovieScript(row);
+    const autoHrs = 4;
+    const autoAt = new Date(Date.now() + autoHrs * 3600 * 1000).toISOString();
+    await updateOrder(row.id, {
+      status: 'script_review',
+      script_json: script,
+      script_ready_at: nowIso,
+      script_auto_approve_at: autoAt,
+    });
+    if (row.email) {
+      try {
+        const base = (process.env.NEXT_PUBLIC_BASE_URL || 'https://www.biblesaysabout.com').replace(/\/$/, '');
+        await sendScriptReadyEmail({
+          to: row.email,
+          childName: row.child_name || row.answers_json?.childName || 'your child',
+          title: script.title,
+          orderUrl: `${base}/order?o=${row.id}&k=${row.client_token}`,
+          giftTicketUrl: row.deliverables_json?.giftTicketKey
+            ? `${base}/api/media/${row.deliverables_json.giftTicketKey}`
+            : null,
+          autoApproveHours: autoHrs,
+        });
+      } catch {}
+    }
+  }
+
+  // 1. Auto-approve expired script_review orders past their auto-approve cutoff
   const due = await sbFetch(
     `bsa_orders?status=eq.script_review&script_auto_approve_at=lte.${encodeURIComponent(nowIso)}&limit=10`
   ).catch(() => []);
   for (const o of due || []) {
+    console.log(`[fulfill] Auto-approving ${o.order_number} past cutoff`);
     await updateOrder(o.id, { status: 'queued_for_render', script_approved_at: nowIso });
   }
 
-  // 2. Claim next queued_for_render order
-  const queued = await sbFetch('bsa_orders?status=eq.queued_for_render&order=paid_at.asc&limit=2').catch(() => []);
-  for (const o of queued || []) {
-    await renderFullOrder(o, {
-      useTregI2v: process.env.DISABLE_TREG_I2V !== '1',
-      forceSong: process.argv.includes('--with-song'),
-    });
+  // 2. Recover any stale `rendering` job whose heartbeat is older than 20 minutes
+  const staleCutoff = new Date(Date.now() - 20 * 60 * 1000).toISOString();
+  const stale = await sbFetch(
+    `bsa_orders?status=eq.rendering&render_heartbeat_at=lte.${encodeURIComponent(staleCutoff)}&limit=5`
+  ).catch(() => []);
+  for (const row of stale || []) {
+    const prevAttempts = Number(row.render_state?.attempts || 0);
+    if (prevAttempts >= 3) {
+      if (!row.render_state?.quarantined) {
+        console.error(`[fulfill] Quarantining ${row.order_number} after ${prevAttempts} stale attempts`);
+        await updateOrder(row.id, {
+          render_state: { ...(row.render_state || {}), quarantined: true },
+          render_heartbeat_at: new Date().toISOString(),
+        });
+        await sendOpsAlertEmail({
+          subject: `quarantined stale render ${row.order_number}`,
+          text: `Order ${row.order_number} (${row.id}) hit ${prevAttempts} stale render attempts and was quarantined so other orders keep flowing.`,
+        }).catch(() => {});
+      }
+      continue;
+    }
+    console.warn(`[fulfill] Recovering stale render ${row.order_number} (attempt ${prevAttempts + 1})`);
+    await updateOrder(row.id, { status: 'queued_for_render' });
+  }
+
+  // 3. Claim next queued_for_render order (skipping any quarantined order after 3 hard crashes)
+  const queued = await sbFetch('bsa_orders?status=eq.queued_for_render&order=paid_at.asc,created_at.asc&limit=5').catch(
+    () => []
+  );
+  const job = (queued || []).find((o) => !o.render_state?.quarantined);
+  if (!job) return false;
+
+  const attemptNum = Number(job.render_state?.attempts || 0) + 1;
+  await updateOrder(job.id, {
+    render_state: { ...(job.render_state || {}), attempts: attemptNum },
+    render_heartbeat_at: new Date().toISOString(),
+  });
+
+  try {
+    await renderFullOrder(job, { useTregI2v, forceSong });
+    return true;
+  } catch (err) {
+    const quarantine = attemptNum >= 3;
+    console.error(`[fulfill] Render attempt ${attemptNum} failed for ${job.order_number}:`, err.message);
+    await updateOrder(job.id, {
+      status: 'queued_for_render',
+      render_state: {
+        ...(job.render_state || {}),
+        attempts: attemptNum,
+        lastError: err.message,
+        failedAt: new Date().toISOString(),
+        quarantined: quarantine,
+      },
+    }).catch(() => {});
+    await sendOpsAlertEmail({
+      subject: `render failed (${job.order_number}, attempt ${attemptNum}${quarantine ? ' QUARANTINED' : ''})`,
+      text: `Order: ${job.order_number} (${job.id})\nEmail: ${job.email || 'n/a'}\nAttempt: ${attemptNum}\nError: ${err.stack || err.message}`,
+    }).catch(() => {});
+    throw err;
   }
 }
 
+function writeHeartbeat(state) {
+  try {
+    const logDir = path.join(os.homedir(), 'Library/Logs');
+    const target = fs.existsSync(logDir)
+      ? path.join(logDir, 'bsa-fulfill-heartbeat.json')
+      : path.join(ROOT, '.fulfill-heartbeat.json');
+    fs.writeFileSync(
+      target,
+      JSON.stringify({ updatedAt: new Date().toISOString(), pid: process.pid, ...state }, null, 2)
+    );
+  } catch {}
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const loop = process.argv.includes('--loop');
+  const args = process.argv.slice(2);
+  const loop = args.includes('--loop');
+  const forceSong = args.includes('--with-song');
+  const useTregI2v =
+    process.env.DISABLE_TREG_I2V === '1'
+      ? false
+      : args.includes('--i2v') || process.env.ENABLE_TREG_I2V !== '0';
+  const specificId = args.find((a) => a.startsWith('--order='))?.split('=')[1];
+
   (async () => {
+    if (specificId) {
+      const rows = await sbFetch(`bsa_orders?id=eq.${encodeURIComponent(specificId)}&limit=1`);
+      if (!rows?.length) throw new Error(`Order ${specificId} not found`);
+      await renderFullOrder(rows[0], { useTregI2v, forceSong });
+      writeHeartbeat({ ok: true, worked: true, orderId: specificId });
+      process.exit(0);
+    }
+
     do {
-      await pollOnce();
-      if (loop) await new Promise((r) => setTimeout(r, 20000));
+      try {
+        const worked = await pollCycle({ useTregI2v, forceSong });
+        writeHeartbeat({ ok: true, worked });
+        if (!loop) break;
+        if (!worked) await new Promise((r) => setTimeout(r, 25000));
+      } catch (err) {
+        console.error('[fulfill] cycle error:', err.message);
+        writeHeartbeat({ ok: false, error: err.message });
+        await sendOpsAlertEmail({
+          subject: 'fulfill-worker cycle error',
+          text: err.stack || err.message,
+        }).catch(() => {});
+        if (!loop) process.exit(1);
+        await new Promise((r) => setTimeout(r, 30000));
+      }
     } while (loop);
-  })().catch((err) => {
-    console.error('[fulfill] fatal:', err);
-    process.exit(1);
-  });
+  })();
 }
