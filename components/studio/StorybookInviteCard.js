@@ -9,6 +9,7 @@ import {
   SAMPLE_SHOWCASE,
   getStoryConfig,
   matchStoryContextForPage,
+  matchSongContextForPage,
 } from '@/lib/studio/config';
 import { trackStudioGoal } from '@/lib/studio/trackClient';
 
@@ -66,6 +67,7 @@ export default function StorybookInviteCard({
   const router = useRouter();
   const leadVerse = verses?.[0] || null;
   const ctx = matchStoryContextForPage({ slug, label, returnPath, leadVerse });
+  const songCtx = matchSongContextForPage({ slug, label, returnPath, leadVerse });
   const [selectedStoryId, setSelectedStoryId] = useState(ctx.storyId);
   const [childName, setChildName] = useState('');
   const [videoVisible, setVideoVisible] = useState(false);
@@ -124,6 +126,7 @@ export default function StorybookInviteCard({
   }
 
   const clubHref = `/club?from=${encodeURIComponent(entryPage)}`;
+  const songHref = `/song?occ=${encodeURIComponent(songCtx.occasionId)}&from=${encodeURIComponent(entryPage)}${leadVerse?.reference ? `&verse=${encodeURIComponent(leadVerse.reference)}` : ''}`;
   const sampleSong = SAMPLE_SHOWCASE.verbatimSongs[0];
 
   function handleStudioSubmit(e) {
@@ -337,10 +340,9 @@ export default function StorybookInviteCard({
             </p>
           </form>
 
-          {/* Solo Adult Reader Strip: Inline 1-Tap Verbatim Song Sample + $39/yr Club */}
+          {/* Solo Adult Reader Strip: Custom Prayer Song ($24.90, Free 30s Preview) + Verbatim Song Sample */}
           <div className="pt-2.5 border-t border-[#E4DDD0] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-[#5E667A]">Reading for yourself?</span>
               <button
                 type="button"
                 onClick={toggleInlineSong}
@@ -354,10 +356,27 @@ export default function StorybookInviteCard({
                 ) : (
                   <>
                     <Volume2 className="w-3.5 h-3.5" />
-                    Play Word-for-Word Psalm 23 Song
+                    Play Psalm 23 Song
                   </>
                 )}
               </button>
+              <Link
+                href={songHref}
+                prefetch={false}
+                rel="nofollow"
+                onClick={() =>
+                  trackStudioGoal('cta_click', {
+                    stepId: 'card_custom_song',
+                    entryPage,
+                    occasion: songCtx.occasionId,
+                    meta: { slug, productType: 'song' },
+                  })
+                }
+                className="inline-flex items-center gap-1 rounded-full border border-[#C88A18]/50 bg-[#FAF6F0] hover:bg-[#F2ECE1] text-[#16213E] font-bold px-3 py-1 transition-colors"
+              >
+                <Music className="w-3 h-3 text-[#C88A18]" />
+                Custom Prayer Song (Free 30s Preview)
+              </Link>
             </div>
 
             <Link
@@ -366,7 +385,7 @@ export default function StorybookInviteCard({
               className="inline-flex items-center gap-1 font-bold text-[#16213E] hover:text-[#14533C] underline underline-offset-2"
             >
               <Play className="w-3 h-3 text-[#14533C]" />
-              Verbatim Scripture Songs Club ($39/yr)
+              Verbatim Songs Club ($39/yr)
             </Link>
           </div>
         </div>

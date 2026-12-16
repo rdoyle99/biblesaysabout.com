@@ -128,6 +128,7 @@ export async function GET(req) {
           r.photoUploads += 1;
           break;
         case 'character_preview':
+        case 'song_preview':
           r.characterPreviews += 1;
           break;
         case 'poster_email_lead':

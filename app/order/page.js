@@ -20,6 +20,7 @@ function OrderInner() {
   const sp = useSearchParams();
   const o = sp.get('o') || '';
   const k = sp.get('k') || '';
+  const sessionId = sp.get('session_id') || '';
 
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -37,7 +38,9 @@ function OrderInner() {
     let stopped = false;
     const load = async () => {
       try {
-        const res = await fetch(`/api/studio/track?o=${encodeURIComponent(o)}&k=${encodeURIComponent(k)}`);
+        const qs = new URLSearchParams({ o, k });
+        if (sessionId) qs.set('session_id', sessionId);
+        const res = await fetch(`/api/studio/track?${qs.toString()}`);
         const d = await res.json();
         if (stopped) return;
         if (d?.ok && d.order) {
@@ -142,7 +145,7 @@ function OrderInner() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="text-2xl md:text-3xl font-bold text-[#16213E]">
-                {order.script?.title || `${order.childName}: ${order.storyTitle}`}
+                {order.songTitle || order.script?.title || `${order.childName}: ${order.storyTitle}`}
               </h1>
               <p className="text-sm text-[#5E667A]">
                 Order {order.orderNumber} · {order.tierLabel} · {order.scriptureRef}
@@ -186,6 +189,55 @@ function OrderInner() {
             </div>
           )}
         </div>
+
+        {/* Instant Unlocked Personalized Bible Song Player (for Song-Only & Song+Video orders) */}
+        {order.deliverables?.songUrl && !order.deliverables?.videoUrl && (
+          <div className="bg-white rounded-2xl border-2 border-[#14533C] p-6 md:p-8 shadow-md space-y-5">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-6 h-6 text-[#14533C]" />
+              <h2 className="text-xl md:text-2xl font-bold text-[#16213E]">
+                {order.childName}&apos;s Full Personalized Bible Song Is Unlocked
+              </h2>
+            </div>
+
+            <audio controls src={order.deliverables.songUrl} className="w-full h-12" />
+
+            <div className="flex flex-wrap gap-3">
+              <a
+                href={`${order.deliverables.songUrl}?download=1&name=${encodeURIComponent(`${order.childName}-bible-song.mp3`)}`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] text-white font-bold text-xs px-5 py-3 shadow"
+              >
+                <Download className="w-4 h-4 text-[#E9C46A]" />
+                Download Full Song (MP3)
+              </a>
+              <a
+                href={order.watchUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#16213E]/30 bg-[#FAF6F0] text-[#16213E] font-bold text-xs px-5 py-3"
+              >
+                <Gift className="w-4 h-4 text-[#14533C]" />
+                Open Price-Free Gift Link
+              </a>
+              <Link
+                href="/club?from=/order"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#E4DDD0] bg-white text-[#16213E] font-semibold text-xs px-4 py-3"
+              >
+                <Music className="w-4 h-4 text-[#14533C]" />
+                Word-for-Word Scripture Songs Club ($39/yr)
+              </Link>
+            </div>
+
+            {order.deliverables.songLyrics && (
+              <div className="rounded-xl border border-[#E4DDD0] bg-[#FAF6F0] p-5 space-y-2">
+                <p className="text-xs font-bold text-[#16213E]">Complete Keepsake Lyrics</p>
+                <p className="font-serif text-sm text-[#2B3A55] whitespace-pre-line leading-relaxed">
+                  {order.deliverables.songLyrics}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Delivered Downloads + Price-Free Family TV Premiere Link */}
         {order.status === 'delivered' && order.deliverables?.videoUrl && (

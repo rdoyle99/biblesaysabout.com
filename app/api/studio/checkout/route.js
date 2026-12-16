@@ -3,7 +3,7 @@
 // 2) Weekly Animated Bible Stories & Verbatim Scripture Songs Club ($39/yr or $9.99/mo, with 30-day included period on /thanks post-purchase upgrade)
 import { sbFetch, logFunnelEvent } from '@/lib/studio/db';
 import {
-  PRICING_TIERS,
+  ALL_TIERS,
   getTierConfig,
   getStoryConfig,
   getClubPlanConfig,
@@ -129,17 +129,18 @@ export async function POST(req) {
     }
   }
 
-  // ---------- 2. Personalized 3D Bible Storybook Movie Checkout ----------
-  const { orderId, token, tierId, promoCode, secondFilmFromOrderId } = body || {};
+  // ---------- 2. Personalized 3D Bible Storybook Movie OR Custom Bible Prayer Song Checkout ----------
+  const { orderId, token, tierId, promoCode, secondFilmFromOrderId, email: bodyEmail } = body || {};
   const r = await loadOrderWithToken(orderId, token);
   if (r.error) return r.error;
   const order = r.order;
   if (PAID_STATUSES.includes(order.status)) {
-    return json({ ok: false, error: 'This Bible movie order is already paid.', alreadyPaid: true }, 409);
+    return json({ ok: false, error: 'This Bible keepsake order is already paid.', alreadyPaid: true }, 409);
   }
 
-  const tier = getTierConfig(PRICING_TIERS.some((t) => t.id === tierId) ? tierId : order.tier_id);
+  const tier = getTierConfig(ALL_TIERS.some((t) => t.id === tierId) ? tierId : order.tier_id);
   const story = getStoryConfig(order.story_slug || order.answers_json?.storySlug);
+  const isSongCheckout = kind === 'song' || tier.id === 'song_only' || tier.id === 'song_plus_video';
 
   let parentId = order.parent_order_id || null;
   if (!parentId && isUuid(secondFilmFromOrderId) && secondFilmFromOrderId !== order.id) {
@@ -150,6 +151,10 @@ export async function POST(req) {
   const baseCents = calculateOrderCents(tier.id, 0, isSecond);
   const promo = await resolvePromo(promoCode !== undefined ? promoCode : order.promo_code, baseCents);
   const amountCents = calculateOrderCents(tier.id, promo.discountCents, isSecond);
+  const cleanEmail =
+    bodyEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(bodyEmail).trim())
+      ? String(bodyEmail).trim().toLowerCase()
+      : order.email || null;
 
   await sbFetch(`bsa_orders?id=eq.${order.id}`, {
     method: 'PATCH',
@@ -159,26 +164,38 @@ export async function POST(req) {
       discount_cents: promo.discountCents,
       amount_cents: amountCents,
       parent_order_id: parentId,
+      ...(cleanEmail && !order.email ? { email: cleanEmail } : {}),
       updated_at: new Date().toISOString(),
     },
   });
 
-  const childName = order.child_name || order.answers_json?.childName || 'Your Child';
+  const childName = order.child_name || order.answers_json?.childName || 'Your Loved One';
+  const songTitle = order.answers_json?.songTitle || `A Prayer for ${childName}`;
+  const productName = isSongCheckout
+    ? `${songTitle} (${tier.label})`
+    : `${childName}: ${story.posterSuffix} (${tier.label})`;
   const gap = tier.amountCents - amountCents;
   const attr = order.attribution_json || {};
+  const successUrl =
+    tier.id === 'song_only'
+      ? `${base}/order?o=${order.id}&k=${order.client_token}&session_id={CHECKOUT_SESSION_ID}`
+      : `${base}/thanks?o=${order.id}&k=${order.client_token}&session_id={CHECKOUT_SESSION_ID}`;
+  const cancelUrl = isSongCheckout
+    ? `${base}/song?resume=${order.id}&k=${order.client_token}#unlock`
+    : `${base}/create?resume=${order.id}&k=${order.client_token}#offer`;
 
   const params = [
     ['mode', 'payment'],
     ['payment_method_types[0]', 'card'],
     ['client_reference_id', order.id],
     ['customer_creation', 'always'],
-    ['customer_email', order.email || undefined],
-    ['success_url', `${base}/thanks?o=${order.id}&k=${order.client_token}&session_id={CHECKOUT_SESSION_ID}`],
-    ['cancel_url', `${base}/create?resume=${order.id}&k=${order.client_token}#offer`],
+    ['customer_email', cleanEmail || undefined],
+    ['success_url', successUrl],
+    ['cancel_url', cancelUrl],
     ['line_items[0][quantity]', 1],
     ['line_items[0][price_data][currency]', 'usd'],
     ['line_items[0][price_data][unit_amount]', tier.amountCents],
-    ['line_items[0][price_data][product_data][name]', `${childName}: ${story.posterSuffix} (${tier.label})`],
+    ['line_items[0][price_data][product_data][name]', productName],
     ['line_items[0][price_data][product_data][description]', tier.desc],
     ['metadata[app]', 'bsa_studio'],
     ['metadata[order_id]', order.id],
@@ -189,7 +206,12 @@ export async function POST(req) {
     ['metadata[ad_id]', attr.ad_id || ''],
     ['payment_intent_data[metadata][app]', 'bsa_studio'],
     ['payment_intent_data[metadata][order_id]', order.id],
-    ['payment_intent_data[description]', `Bible Storybook Film ${order.order_number} (${childName})`],
+    [
+      'payment_intent_data[description]',
+      isSongCheckout
+        ? `Personalized Bible Song ${order.order_number} (${childName})`
+        : `Bible Storybook Film ${order.order_number} (${childName})`,
+    ],
   ];
 
   try {

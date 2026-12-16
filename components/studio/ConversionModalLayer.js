@@ -18,9 +18,12 @@ import {
 } from 'lucide-react';
 import {
   BIBLE_STORIES,
+  SONG_OCCASIONS,
   SAMPLE_SHOWCASE,
   getStoryConfig,
+  getSongOccasionConfig,
   matchStoryContextForPage,
+  matchSongContextForPage,
 } from '@/lib/studio/config';
 import {
   trackStudioGoal,
@@ -37,6 +40,7 @@ const DISMISS_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
 
 const EXCLUDED_PREFIXES = [
   '/create',
+  '/song',
   '/studio',
   '/club',
   '/thanks',
@@ -68,6 +72,11 @@ function pageContextFor(pathname) {
     label: niceName,
     returnPath: clean,
   });
+  const songCtx = matchSongContextForPage({
+    slug,
+    label: niceName,
+    returnPath: clean,
+  });
 
   if (clean.startsWith('/bible-reading-plan')) {
     return {
@@ -79,6 +88,7 @@ function pageContextFor(pathname) {
       barPrompt: 'Want this reading plan emailed to you with free Scripture songs?',
       defaultMode: 'study',
       storyCtx,
+      songCtx,
     };
   }
 
@@ -93,9 +103,10 @@ function pageContextFor(pathname) {
       sheetHeading: `Save the ${niceName} Sheet & Free Verbatim Scripture Songs`,
       sheetSub:
         'Get a clean bookmarkable copy of this page in your inbox plus Psalm 23 and Luke 2 sung word-for-word from Scripture.',
-      barPrompt: `Take ${niceName} with you or preview a free 3D kids Bible poster`,
+      barPrompt: `Take ${niceName} with you or preview a free custom Bible song`,
       defaultMode: 'choose',
       storyCtx,
+      songCtx,
     };
   }
 
@@ -105,9 +116,10 @@ function pageContextFor(pathname) {
     sheetHeading: 'Hear Scripture Sung Word-for-Word & Get Weekly Verses',
     sheetSub:
       'Listen to Psalm 23 and Luke 2 sung word-for-word from the World English Bible, plus our clean printable study guides.',
-    barPrompt: 'Take Scripture with you today',
+    barPrompt: 'Turn this Scripture into a free 30-second song preview or study sheet',
     defaultMode: 'choose',
     storyCtx,
+    songCtx,
   };
 }
 
@@ -129,8 +141,9 @@ export default function ConversionModalLayer() {
   const [customResourceLabel, setCustomResourceLabel] = useState('');
   const [customPlanSummary, setCustomPlanSummary] = useState('');
 
-  // Kids 3D Poster Quick Builder state
+  // Kids 3D Poster & Custom Song Quick Builder state
   const [selectedStoryId, setSelectedStoryId] = useState(pageCtx.storyCtx.storyId);
+  const [selectedSongOccId, setSelectedSongOccId] = useState(pageCtx.songCtx.occasionId);
   const [childName, setChildName] = useState('');
 
   // Study / Reading Plan Email Lead state
@@ -146,9 +159,11 @@ export default function ConversionModalLayer() {
   const shownLoggedRef = useRef(false);
   const autoTriggeredRef = useRef(false);
 
-  // Sync story selection when navigating between pages
+  // Sync story & song occasion selection when navigating between pages
   useEffect(() => {
-    setSelectedStoryId(pageContextFor(pathname).storyCtx.storyId);
+    const nextCtx = pageContextFor(pathname);
+    setSelectedStoryId(nextCtx.storyCtx.storyId);
+    setSelectedSongOccId(nextCtx.songCtx.occasionId);
     setCustomResourceLabel('');
     setCustomPlanSummary('');
     autoTriggeredRef.current = false;
@@ -194,6 +209,9 @@ export default function ConversionModalLayer() {
       const nextTrigger = d.trigger || 'button';
       if (d.storyId && BIBLE_STORIES.some((s) => s.id === d.storyId)) {
         setSelectedStoryId(d.storyId);
+      }
+      if (d.occasionId && SONG_OCCASIONS.some((o) => o.id === d.occasionId)) {
+        setSelectedSongOccId(d.occasionId);
       }
       setCustomResourceLabel(d.resourceLabel || '');
       setCustomPlanSummary(d.planSummary || '');
@@ -312,6 +330,27 @@ export default function ConversionModalLayer() {
       storySlug: selectedStoryId,
       meta: { nextMode, trigger: sourceTag },
     });
+  }
+
+  function handleSongSubmit(e) {
+    e.preventDefault();
+    const p = new URLSearchParams({
+      occ: selectedSongOccId,
+      from: pathname,
+    });
+    if (trimmedName) p.set('name', trimmedName);
+    trackStudioGoal('cta_click', {
+      stepId: trimmedName ? 'modal_song_name' : 'modal_song_start',
+      entryPage: pathname,
+      occasion: selectedSongOccId,
+      meta: { hasTypedName: Boolean(trimmedName), trigger: triggerSource, productType: 'song' },
+    });
+    try {
+      window.localStorage.setItem(CONVERTED_KEY, '1');
+    } catch {}
+    stopAudio();
+    setModalOpen(false);
+    router.push(`/song?${p.toString()}`);
   }
 
   function handleKidsSubmit(e) {
@@ -449,17 +488,17 @@ export default function ConversionModalLayer() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => handleStep1Pick('kids', 'bar')}
+                onClick={() => handleStep1Pick('song', 'bar')}
                 className="flex items-center justify-between gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Gift className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                  <Music className="w-4 h-4 text-[#E9C46A] shrink-0" />
                   <span className="min-w-0">
                     <span className="block text-xs font-bold leading-tight">
-                      For a child or grandchild
+                      Custom Bible Prayer Song
                     </span>
                     <span className="block text-[11px] text-[#E9C46A] truncate">
-                      Free 3D Bible movie poster
+                      Hear their name sung free (30s)
                     </span>
                   </span>
                 </span>
@@ -472,13 +511,13 @@ export default function ConversionModalLayer() {
                 className="flex items-center justify-between gap-2 rounded-xl border border-[#16213E]/25 bg-white hover:bg-[#F2ECE1] text-[#16213E] px-3.5 py-2.5 text-left transition-colors touch-manipulation"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Music className="w-4 h-4 text-[#14533C] shrink-0" />
+                  <BookOpen className="w-4 h-4 text-[#14533C] shrink-0" />
                   <span className="min-w-0">
                     <span className="block text-xs font-bold leading-tight">
-                      For my own Bible reading
+                      Free study sheet + audio
                     </span>
                     <span className="block text-[11px] text-[#5E667A] truncate">
-                      Free sheet + word-for-word songs
+                      Email printable sheet &amp; songs
                     </span>
                   </span>
                 </span>
@@ -555,19 +594,36 @@ export default function ConversionModalLayer() {
                 <div className="space-y-2.5">
                   <button
                     type="button"
-                    onClick={() => handleStep1Pick('kids', 'modal_choose')}
+                    onClick={() => handleStep1Pick('song', 'modal_choose')}
                     className="w-full rounded-xl border-2 border-[#16213E] bg-white hover:bg-[#F2ECE1]/60 p-4 text-left transition-colors flex items-center justify-between gap-3 touch-manipulation"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 font-bold text-base text-[#16213E]">
-                        <Gift className="w-4 h-4 text-[#C88A18] shrink-0" />
-                        For a child or grandchild
+                        <Music className="w-4 h-4 text-[#C88A18] shrink-0" />
+                        Custom Bible Prayer Song for someone you love
                       </div>
                       <p className="text-xs text-[#5E667A] leading-relaxed">
-                        Preview their name inside a free 3D animated Bible movie poster (photo or 3-tap lookalike, no card needed).
+                        Hear their exact name &amp; a Bible promise sung in a free 30-second vocal preview (no card needed).
                       </p>
                     </div>
                     <ChevronRight className="w-5 h-5 text-[#16213E] shrink-0" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleStep1Pick('kids', 'modal_choose')}
+                    className="w-full rounded-xl border border-[#D5CEC0] bg-white hover:border-[#16213E]/50 hover:bg-[#F2ECE1]/50 p-4 text-left transition-colors flex items-center justify-between gap-3 touch-manipulation"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 font-bold text-base text-[#16213E]">
+                        <Gift className="w-4 h-4 text-[#C88A18] shrink-0" />
+                        3D Bible Movie Poster for a child or grandchild
+                      </div>
+                      <p className="text-xs text-[#5E667A] leading-relaxed">
+                        Preview their name inside a free 3D animated Bible movie poster (photo or 3-tap lookalike).
+                      </p>
+                    </div>
+                    <ChevronRight className="w-5 h-5 text-[#5E667A] shrink-0" />
                   </button>
 
                   <button
@@ -578,7 +634,7 @@ export default function ConversionModalLayer() {
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 font-bold text-base text-[#16213E]">
                         <BookOpen className="w-4 h-4 text-[#14533C] shrink-0" />
-                        For my own Bible study &amp; listening
+                        My own Bible study &amp; listening
                       </div>
                       <p className="text-xs text-[#5E667A] leading-relaxed">
                         Get this page&apos;s free study sheet by email plus two free word-for-word World English Bible songs.
@@ -588,6 +644,88 @@ export default function ConversionModalLayer() {
                   </button>
                 </div>
               </div>
+            )}
+
+            {/* STEP 2S: CUSTOM BIBLE PRAYER SONG 30-SECOND PREVIEW QUICK STARTER */}
+            {mode === 'song' && (
+              <form onSubmit={handleSongSubmit} className="p-5 sm:p-6 space-y-4">
+                <div className="space-y-1.5 pr-7">
+                  <h2 className="text-xl font-bold text-[#16213E] leading-tight text-balance">
+                    Hear {trimmedName ? `${trimmedName}'s` : 'Their'} Name Sung in a Custom Bible Prayer Song
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#5E667A] leading-relaxed">
+                    Free 30-second vocal preview anchored to {getSongOccasionConfig(selectedSongOccId).defaultVerseRef}. Ready to listen in ~30 seconds.
+                  </p>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="block text-xs font-bold text-[#2B3A55]">
+                    1. Pick the prayer or occasion
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SONG_OCCASIONS.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => setSelectedSongOccId(o.id)}
+                        className={`px-2.5 py-1.5 rounded-full text-xs font-semibold border transition-colors touch-manipulation ${
+                          selectedSongOccId === o.id
+                            ? 'bg-[#16213E] text-white border-[#16213E]'
+                            : 'bg-white text-[#2B3A55] border-[#D5CEC0] hover:bg-[#F2ECE1]'
+                        }`}
+                      >
+                        {o.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label htmlFor="modal-song-name" className="block text-xs font-bold text-[#2B3A55]">
+                    2. Enter their first name (spouse, child, parent, friend, or yourself)
+                  </label>
+                  <input
+                    id="modal-song-name"
+                    type="text"
+                    required
+                    autoFocus
+                    maxLength={40}
+                    value={childName}
+                    onChange={(e) => setChildName(e.target.value)}
+                    placeholder="For example: Sarah, Mom, Caleb, David"
+                    className="w-full rounded-xl border border-[#BFB39C] bg-white px-4 py-3 text-base text-[#16213E] placeholder:text-[#8A90A0] focus:border-[#16213E] focus:outline-none focus:ring-2 focus:ring-[#16213E]/15"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-base px-5 py-3.5 shadow-md transition-colors touch-manipulation"
+                >
+                  <Music className="w-4 h-4 text-[#E9C46A]" />
+                  {trimmedName ? `Hear ${trimmedName}'s Free 30s Song Preview` : 'Create Free 30-Second Song Preview'}
+                </button>
+
+                <p className="text-[11px] font-semibold text-[#14533C] text-center">
+                  No card required · Full 3-minute song MP3 &amp; gift link unlocks for $24.90 only if you love it
+                </p>
+
+                <div className="pt-2 border-t border-[#E4DDD0] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => handleStep1Pick('kids', 'modal_switch')}
+                    className="font-semibold text-[#5E667A] hover:text-[#16213E] underline underline-offset-2"
+                  >
+                    Make a 3D kids movie poster
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleStep1Pick('study', 'modal_switch')}
+                    className="font-semibold text-[#5E667A] hover:text-[#16213E] underline underline-offset-2"
+                  >
+                    Email printable study sheet
+                  </button>
+                </div>
+              </form>
             )}
 
             {/* STEP 2A: KIDS 3D MOVIE POSTER QUICK STARTER */}

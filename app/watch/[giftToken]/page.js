@@ -119,7 +119,9 @@ export default function WatchPremierePage({ params }) {
     );
   }
 
-  const ready = Boolean(order.deliverables?.videoUrl);
+  const hasVideo = Boolean(order.deliverables?.videoUrl);
+  const hasSongOnly = Boolean(order.deliverables?.songUrl && !hasVideo);
+  const ready = hasVideo || hasSongOnly;
 
   return (
     <div className="min-h-screen bg-[#0D1529] text-[#FAF6F0] py-10 px-4">
@@ -127,10 +129,10 @@ export default function WatchPremierePage({ params }) {
         {/* Title & Family Dedication Header (Zero prices anywhere!) */}
         <div className="text-center space-y-3">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-serif text-[#FAF6F0] text-balance">
-            {order.script?.title || `${order.childName}: ${order.storyTitle}`}
+            {order.songTitle || order.script?.title || `${order.childName}: ${order.storyTitle}`}
           </h1>
           <p className="text-base md:text-lg text-[#E9C46A] font-medium">
-            Starring {order.childName} · {order.giftGiver} · {order.scriptureRef}
+            {hasSongOnly ? `Written for ${order.childName}` : `Starring ${order.childName}`} · {order.giftGiver} · {order.scriptureRef}
           </p>
           {order.dedication && (
             <p className="max-w-2xl mx-auto text-sm md:text-base italic text-white/85 font-serif bg-white/5 border border-white/10 rounded-2xl px-5 py-3.5">
@@ -155,6 +157,41 @@ export default function WatchPremierePage({ params }) {
                 alt={`${order.childName} Movie Poster`}
                 className="w-56 rounded-2xl mx-auto border border-[#E9C46A]/40 shadow-2xl mt-4"
               />
+            )}
+          </div>
+        ) : hasSongOnly ? (
+          <div className="rounded-3xl border border-[#E9C46A]/35 bg-[#16213E] p-6 md:p-10 shadow-2xl space-y-6 max-w-2xl mx-auto">
+            <div className="text-center space-y-2">
+              <div className="w-14 h-14 rounded-2xl bg-[#E9C46A]/15 border border-[#E9C46A]/40 flex items-center justify-center mx-auto">
+                <Music className="w-7 h-7 text-[#E9C46A]" />
+              </div>
+              <h2 className="text-2xl md:text-3xl font-bold font-serif text-white">
+                A Custom Bible Prayer &amp; Blessing Song for {order.childName}
+              </h2>
+              <p className="text-sm text-white/80">
+                Turn up your speakers and press play below.
+              </p>
+            </div>
+
+            <audio controls src={order.deliverables.songUrl} className="w-full h-12" />
+
+            <div className="flex justify-center">
+              <a
+                href={`${order.deliverables.songUrl}?download=1&name=${encodeURIComponent(`${order.childName}-bible-song.mp3`)}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#E9C46A] hover:bg-[#F3D382] text-[#16213E] font-bold text-sm px-6 py-3 shadow"
+              >
+                <Download className="w-4 h-4" />
+                Save Song (MP3)
+              </a>
+            </div>
+
+            {order.deliverables.songLyrics && (
+              <div className="rounded-2xl border border-white/15 bg-white/5 p-5 space-y-2 text-left">
+                <p className="text-xs font-bold text-[#E9C46A]">Song Lyrics</p>
+                <p className="font-serif text-sm sm:text-base text-white/90 whitespace-pre-line leading-relaxed">
+                  {order.deliverables.songLyrics}
+                </p>
+              </div>
             )}
           </div>
         ) : !unwrapped ? (

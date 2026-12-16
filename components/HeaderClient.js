@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import { useState, useEffect, useMemo } from "react";
 import { Sparkles } from "lucide-react";
-import { matchStoryContextForPage } from "@/lib/studio/config";
+import { matchStoryContextForPage, matchSongContextForPage } from "@/lib/studio/config";
 import { trackStudioGoal } from "@/lib/studio/trackClient";
 import { openConversionModal } from "@/components/studio/ConversionModalLayer";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,7 @@ export default function HeaderClient({ topics: topicList }) {
   const pathname = usePathname() || "/";
   const hideStudioBar = [
     "/create",
+    "/song",
     "/studio",
     "/club",
     "/thanks",
@@ -42,7 +43,11 @@ export default function HeaderClient({ topics: topicList }) {
     slug: pathname.replace(/^\/+/, ""),
     returnPath: pathname,
   });
-  const ribbonHref = `/create?story=${navCtx.storyId}&occ=${navCtx.occasionId}&from=${encodeURIComponent(pathname)}`;
+  const songNavCtx = matchSongContextForPage({
+    slug: pathname.replace(/^\/+/, ""),
+    returnPath: pathname,
+  });
+  const preferSongInRibbon = /^\/(verses|books|names-of-god)\//.test(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -156,7 +161,10 @@ export default function HeaderClient({ topics: topicList }) {
             <Link href="/club">Scripture Songs</Link>
           </Button>
           <Button variant="ghost" size="sm" className="font-semibold text-primary" asChild>
-            <Link href="/create" prefetch={false}>3D Kids Bible Movie</Link>
+            <Link href="/song" prefetch={false}>Custom Prayer Song</Link>
+          </Button>
+          <Button variant="ghost" size="sm" className="font-semibold text-primary" asChild>
+            <Link href="/create" prefetch={false}>3D Kids Movie</Link>
           </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/favorites">
@@ -208,23 +216,29 @@ export default function HeaderClient({ topics: topicList }) {
             </kbd>
           </Button>
 
-          {/* Mobile Always-Visible 3D Bible Movie CTA Pill */}
+          {/* Mobile Always-Visible Custom Song / 3D Movie Modal Pill */}
           {!hideStudioBar && (
-            <Link
-              href={ribbonHref}
-              onClick={() =>
+            <button
+              type="button"
+              onClick={() => {
                 trackStudioGoal("cta_click", {
                   stepId: "mobile_header_pill",
                   entryPage: pathname,
                   storySlug: navCtx.storyId,
-                  occasion: navCtx.occasionId,
-                })
-              }
+                  occasion: preferSongInRibbon ? songNavCtx.occasionId : navCtx.occasionId,
+                });
+                openConversionModal({
+                  mode: preferSongInRibbon ? "song" : "choose",
+                  storyId: navCtx.storyId,
+                  occasionId: songNavCtx.occasionId,
+                  trigger: "mobile_header_pill",
+                });
+              }}
               className="md:hidden inline-flex items-center gap-1 rounded-full bg-[#16213E] text-white text-xs font-bold px-3 py-1.5 shadow-sm whitespace-nowrap touch-manipulation"
             >
               <Sparkles className="w-3 h-3 text-[#E9C46A]" />
-              <span>3D Bible Movie</span>
-            </Link>
+              <span>{preferSongInRibbon ? "Custom Song" : "Free Preview"}</span>
+            </button>
           )}
 
           {/* Mobile Search Button */}
@@ -479,26 +493,35 @@ export default function HeaderClient({ topics: topicList }) {
             className="hidden sm:inline-block w-6 h-6 rounded-md object-cover border border-[#E9C46A]/60 shrink-0"
           />
           <span className="font-medium leading-snug">
-            <strong className="text-[#E9C46A]">Christmas Gift Idea:</strong> Put your child or grandchild inside a 3D animated Bible movie &amp; song (instant printable Golden Gift Ticket).
+            {preferSongInRibbon ? (
+              <>
+                <strong className="text-[#E9C46A]">Custom Bible Song:</strong> Turn this Scripture into a personalized sung prayer for someone you love (free 30-second preview).
+              </>
+            ) : (
+              <>
+                <strong className="text-[#E9C46A]">Personal Faith Keepsake:</strong> Hear a loved one&apos;s name in a custom Bible song (free 30s preview) or 3D kids Bible movie.
+              </>
+            )}
           </span>
           <button
             type="button"
             onClick={() => {
               trackStudioGoal("cta_click", {
-                stepId: "top_ribbon",
+                stepId: preferSongInRibbon ? "top_ribbon_song" : "top_ribbon",
                 entryPage: pathname,
                 storySlug: navCtx.storyId,
-                occasion: navCtx.occasionId,
+                occasion: preferSongInRibbon ? songNavCtx.occasionId : navCtx.occasionId,
               });
               openConversionModal({
-                mode: "kids",
+                mode: preferSongInRibbon ? "song" : "choose",
                 storyId: navCtx.storyId,
+                occasionId: songNavCtx.occasionId,
                 trigger: "top_ribbon",
               });
             }}
             className="inline-flex items-center gap-1 rounded-full bg-[#E9C46A] hover:bg-[#F3D382] text-[#16213E] font-bold text-xs px-3 py-1 transition-colors whitespace-nowrap touch-manipulation"
           >
-            Preview Free 3D Poster
+            {preferSongInRibbon ? "Hear Free 30s Song Preview" : "Preview Free Song or Poster"}
           </button>
         </div>
       </div>
