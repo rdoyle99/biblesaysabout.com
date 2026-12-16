@@ -256,29 +256,34 @@ export async function POST(req) {
   }
 
   if (!order) {
-    const rows = await sbFetch('bsa_orders', {
-      method: 'POST',
-      body: {
-        order_number: mintOrderNumber(),
-        client_token: mintToken(18),
-        gift_token: mintToken(18),
-        status: 'draft',
-        story_slug: occ.storyFallback || 'nativity',
-        occasion: occ.id,
-        child_name: recipientName,
-        gift_giver: giverName,
-        dedication: answersJson.dedication.slice(0, 280),
-        tier_id: tier.id,
-        amount_cents: tier.amountCents,
-        entry_page: entryPage,
-        email,
-        is_bot: false,
-        answers_json: answersJson,
-        attribution_json: attribution,
-      },
-      prefer: 'return=representation',
-    });
-    order = rows?.[0];
+    try {
+      const rows = await sbFetch('bsa_orders', {
+        method: 'POST',
+        body: {
+          order_number: mintOrderNumber(),
+          client_token: mintToken(18),
+          gift_token: mintToken(18),
+          status: 'draft',
+          story_slug: occ.storyFallback || 'nativity',
+          occasion: occ.id,
+          child_name: recipientName,
+          gift_giver: giverName,
+          verse_ref: verseRef.slice(0, 80),
+          tier_id: tier.id,
+          amount_cents: tier.amountCents,
+          entry_page: entryPage,
+          email,
+          is_bot: false,
+          answers_json: answersJson,
+          attribution_json: attribution,
+        },
+        prefer: 'return=representation',
+      });
+      order = rows?.[0];
+    } catch (err) {
+      console.error('[song-preview] order insert failed:', err.message);
+      return json({ ok: false, error: 'Could not save your song preview order right now.' }, 500);
+    }
   }
 
   if (!order) {
