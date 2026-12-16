@@ -36,6 +36,7 @@ export const CONVERSION_MODAL_EVENT = 'bsa-open-conversion-modal';
 
 const DISMISS_KEY = 'bsa_conv_modal_dismissed_v1';
 const CONVERTED_KEY = 'bsa_conv_modal_converted_v1';
+const SESSION_SHOWN_KEY = 'bsa_conv_bar_shown_session_v1';
 const DISMISS_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
 
 const EXCLUDED_PREFIXES = [
@@ -177,6 +178,7 @@ export default function ConversionModalLayer() {
       if (window.localStorage.getItem(CONVERTED_KEY)) return true;
       const dismissedAt = Number(window.localStorage.getItem(DISMISS_KEY) || 0);
       if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return true;
+      if (window.sessionStorage.getItem(SESSION_SHOWN_KEY)) return true;
     } catch {}
     return false;
   }, []);
@@ -228,8 +230,8 @@ export default function ConversionModalLayer() {
   }, [excluded, pathname, logModalShown]);
 
   // Google-safe engagement triggers:
-  // 1) Compact bottom sheet after 22s + meaningful scroll (never on page load, <25% mobile height)
-  // 2) Desktop exit-intent after 12s on page
+  // 1) Compact bottom bar after 8s + light scroll (140px), capped ONCE per session so multi-page readers are never spammed
+  // 2) Desktop exit-intent after 10s on page
   useEffect(() => {
     if (excluded || isLikelyBotClient()) return undefined;
     if (isSuppressed()) return undefined;
@@ -242,6 +244,9 @@ export default function ConversionModalLayer() {
       if (autoTriggeredRef.current || modalOpen || isSuppressed()) return;
       if (scrolledEnough && timeReady) {
         autoTriggeredRef.current = true;
+        try {
+          window.sessionStorage.setItem(SESSION_SHOWN_KEY, '1');
+        } catch {}
         setBarVisible(true);
         setTriggerSource('engagement_bar');
         logModalShown('engagement_bar');
@@ -251,12 +256,12 @@ export default function ConversionModalLayer() {
     const timer = setTimeout(() => {
       timeReady = true;
       tryShowBar();
-    }, 22000);
+    }, 8000);
 
     const onScroll = () => {
       const y = window.scrollY || 0;
       const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (y >= 320 || y / docH >= 0.35) {
+      if (y >= 140 || y / docH >= 0.18) {
         scrolledEnough = true;
         tryShowBar();
       }
@@ -265,9 +270,12 @@ export default function ConversionModalLayer() {
     const onMouseLeave = (e) => {
       if (autoTriggeredRef.current || modalOpen || isSuppressed()) return;
       if (window.innerWidth < 768) return;
-      if (Date.now() - mountedAt < 12000) return;
+      if (Date.now() - mountedAt < 10000) return;
       if (e.clientY <= 6) {
         autoTriggeredRef.current = true;
+        try {
+          window.sessionStorage.setItem(SESSION_SHOWN_KEY, '1');
+        } catch {}
         setBarVisible(false);
         setMode(pageCtx.defaultMode);
         setTriggerSource('exit_intent');
@@ -489,41 +497,83 @@ export default function ConversionModalLayer() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => handleStep1Pick('song', 'bar')}
-                className="flex items-center justify-between gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
+                onClick={() => {
+                  toggleSampleSong();
+                  if (!songPlaying) {
+                    trackStudioGoal('modal_interact', {
+                      stepId: 'bar_live_audio_play',
+                      entryPage: pathname,
+                      storySlug: selectedStoryId,
+                    });
+                  }
+                }}
+                className="flex items-center justify-between gap-2 rounded-xl bg-[#14533C] hover:bg-[#10422F] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
               >
                 <span className="flex items-center gap-2 min-w-0">
-                  <Music className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                  {songPlaying ? (
+                    <Square className="w-4 h-4 fill-current text-[#E9C46A] shrink-0" />
+                  ) : (
+                    <Volume2 className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                  )}
                   <span className="min-w-0">
                     <span className="block text-xs font-bold leading-tight">
-                      Custom Bible Prayer Song
+                      {songPlaying ? 'Playing Psalm 23 (Tap to Pause)' : 'Hear Psalm 23 Sung Word-for-Word'}
                     </span>
                     <span className="block text-[11px] text-[#E9C46A] truncate">
-                      Hear their name sung free (30s)
+                      1-tap live audio · Full library $1 for 7 days
                     </span>
                   </span>
                 </span>
                 <ChevronRight className="w-4 h-4 text-[#E9C46A] shrink-0" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => handleStep1Pick('study', 'bar')}
-                className="flex items-center justify-between gap-2 rounded-xl border border-[#16213E]/25 bg-white hover:bg-[#F2ECE1] text-[#16213E] px-3.5 py-2.5 text-left transition-colors touch-manipulation"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <BookOpen className="w-4 h-4 text-[#14533C] shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block text-xs font-bold leading-tight">
-                      Free study sheet + audio
-                    </span>
-                    <span className="block text-[11px] text-[#5E667A] truncate">
-                      Email printable sheet &amp; songs
+              {pageCtx.kind === 'study_sheet' || pageCtx.kind === 'reading_plan' ? (
+                <Link
+                  href={`/study?from=${encodeURIComponent(pathname)}`}
+                  prefetch={false}
+                  rel="nofollow"
+                  onClick={() => {
+                    trackStudioGoal('modal_interact', {
+                      stepId: 'bar_study_quiz',
+                      entryPage: pathname,
+                    });
+                    setBarVisible(false);
+                  }}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <BookOpen className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold leading-tight">
+                        30-Second Bible Plan Quiz
+                      </span>
+                      <span className="block text-[11px] text-[#E9C46A] truncate">
+                        Custom schedule + 66-book binder ($9)
+                      </span>
                     </span>
                   </span>
-                </span>
-                <ChevronRight className="w-4 h-4 text-[#5E667A] shrink-0" />
-              </button>
+                  <ChevronRight className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => handleStep1Pick('song', 'bar')}
+                  className="flex items-center justify-between gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
+                >
+                  <span className="flex items-center gap-2 min-w-0">
+                    <Music className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold leading-tight">
+                        Hear a Loved One&apos;s Name Sung
+                      </span>
+                      <span className="block text-[11px] text-[#E9C46A] truncate">
+                        Free 30-second custom Bible song preview
+                      </span>
+                    </span>
+                  </span>
+                  <ChevronRight className="w-4 h-4 text-[#E9C46A] shrink-0" />
+                </button>
+              )}
             </div>
           </div>
         </div>
