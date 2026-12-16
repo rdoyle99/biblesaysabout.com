@@ -1,8 +1,9 @@
 // Free 3D character portrait (with 3 free adjustments) + personalized 3D movie poster before email capture.
 // Protected by bot detector + per-IP hourly preview rate limit so no crawler ever burns OpenAI credits.
 import { after } from 'next/server';
-import { updateOrder, logFunnelEvent } from '@/lib/studio/db';
-import { putR2, getR2Buffer } from '@/lib/studio/r2';
+import { updateOrder, getOrderById, logFunnelEvent } from '@/lib/studio/db';
+import { putR2, getR2Buffer, mediaUrl } from '@/lib/studio/r2';
+import { sendPosterReadyEmail } from '@/lib/studio/emails';
 import { isBotRequest, getClientIp, checkPreviewRateLimit } from '@/lib/studio/bots';
 import {
   drawCharacterPortrait,
@@ -233,6 +234,33 @@ export async function POST(req) {
         await persist();
       } else {
         await drawPoster(order, state, persist, state.poster.version);
+      }
+
+      // If the visitor entered their email during the render wait, email their finished poster immediately
+      if (state.poster.state === 'done' && state.poster.r2Key) {
+        try {
+          const latest = await getOrderById(order.id);
+          if (latest?.email && !latest.answers_json?._posterEmailSentAt) {
+            const resumeUrl = `/create?resume=${encodeURIComponent(latest.id)}&k=${encodeURIComponent(latest.client_token)}`;
+            const sent = await sendPosterReadyEmail({
+              to: latest.email,
+              childName: latest.child_name || childName,
+              title: state.poster.title,
+              posterUrl: mediaUrl(state.poster.r2Key),
+              resumeUrl,
+            });
+            if (sent?.ok) {
+              await updateOrder(latest.id, {
+                answers_json: {
+                  ...(latest.answers_json || {}),
+                  _posterEmailSentAt: new Date().toISOString(),
+                },
+              });
+            }
+          }
+        } catch (err) {
+          console.error('[studio/preview] poster ready email failed:', err.message);
+        }
       }
 
       await logFunnelEvent({

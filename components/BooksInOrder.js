@@ -7,6 +7,7 @@ import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema,
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import LessonPackSection from "@/components/LessonPackSection";
 import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
+import StudySheetButton from "@/components/studio/StudySheetButton";
 
 const list = (arr) => arr.map((b) => b.name).join(", ");
 const sum = (arr, f) => arr.reduce((s, b) => s + f(b), 0);
@@ -158,6 +159,12 @@ export default function BooksInOrder({ mode }) {
                     </li>
                   ))}
                 </ol>
+                <StudySheetButton
+                  resourceLabel={`${m.h1} Printable Cheat Sheet`}
+                  buttonLabel={`Email Printable ${mode === "all" ? "66-Book" : `${set.length}-Book`} Cheat Sheet + Free Scripture Songs`}
+                  storyId={mode === "ot" ? "noah" : "nativity"}
+                  trigger={`books_in_order_${mode}`}
+                />
               </div>
               <p className="mt-4 text-xs text-muted-foreground">Updated October 22, 2026</p>
             </div>

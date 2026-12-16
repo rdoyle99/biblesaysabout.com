@@ -184,7 +184,7 @@ export default function StorybookInviteCard({
                 {copy.heading}
               </h3>
               <p className="text-xs md:text-sm text-[#2B3A55] leading-relaxed">
-                Free 3D character portrait &amp; movie poster preview in 25 seconds. Instant printable Golden Gift Ticket for Christmas morning (no shipping wait).
+                Free 3D character portrait &amp; movie poster preview in under a minute. Instant printable Golden Gift Ticket for Christmas morning (no shipping wait).
               </p>
             </div>
           </div>
@@ -333,7 +333,7 @@ export default function StorybookInviteCard({
               </button>
             </div>
             <p className="text-xs font-semibold text-[#14533C]">
-              Free 3D character &amp; movie poster preview in 25 seconds · Photo or 3-tap lookalike (no photo needed) · No card required
+              Free 3D character &amp; movie poster preview · Photo or 3-tap lookalike (no photo needed) · No card required
             </p>
           </form>
 

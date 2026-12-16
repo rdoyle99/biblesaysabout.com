@@ -128,6 +128,8 @@ export default function BookChapterExplorer({ bookSlug, bookName, perChapter, ch
                           </p>
                           <Link
                             href={`/create?story=${matchStoryContextForPage({ slug: bookSlug, leadVerse: { reference: v.reference } }).storyId}&verse=${encodeURIComponent(v.reference)}&from=${encodeURIComponent(`/books/${bookSlug}`)}`}
+                            prefetch={false}
+                            rel="nofollow"
                             onClick={() =>
                               trackStudioGoal("cta_click", {
                                 stepId: "chapter_verse",

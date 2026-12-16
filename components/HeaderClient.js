@@ -11,6 +11,7 @@ import { useState, useEffect, useMemo } from "react";
 import { Sparkles } from "lucide-react";
 import { matchStoryContextForPage } from "@/lib/studio/config";
 import { trackStudioGoal } from "@/lib/studio/trackClient";
+import { openConversionModal } from "@/components/studio/ConversionModalLayer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -155,7 +156,7 @@ export default function HeaderClient({ topics: topicList }) {
             <Link href="/club">Scripture Songs</Link>
           </Button>
           <Button variant="ghost" size="sm" className="font-semibold text-primary" asChild>
-            <Link href="/create?from=/header">3D Kids Bible Movie</Link>
+            <Link href="/create" prefetch={false}>3D Kids Bible Movie</Link>
           </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/favorites">
@@ -480,20 +481,25 @@ export default function HeaderClient({ topics: topicList }) {
           <span className="font-medium leading-snug">
             <strong className="text-[#E9C46A]">Christmas Gift Idea:</strong> Put your child or grandchild inside a 3D animated Bible movie &amp; song (instant printable Golden Gift Ticket).
           </span>
-          <Link
-            href={ribbonHref}
-            onClick={() =>
+          <button
+            type="button"
+            onClick={() => {
               trackStudioGoal("cta_click", {
                 stepId: "top_ribbon",
                 entryPage: pathname,
                 storySlug: navCtx.storyId,
                 occasion: navCtx.occasionId,
-              })
-            }
+              });
+              openConversionModal({
+                mode: "kids",
+                storyId: navCtx.storyId,
+                trigger: "top_ribbon",
+              });
+            }}
             className="inline-flex items-center gap-1 rounded-full bg-[#E9C46A] hover:bg-[#F3D382] text-[#16213E] font-bold text-xs px-3 py-1 transition-colors whitespace-nowrap touch-manipulation"
           >
             Preview Free 3D Poster
-          </Link>
+          </button>
         </div>
       </div>
     )}

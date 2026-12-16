@@ -341,6 +341,8 @@ export default function VerseCard({
                   return (
                     <Link
                       href={`/create?story=${ctx.storyId}&verse=${encodeURIComponent(reference)}&from=${encodeURIComponent(fromPath)}`}
+                      prefetch={false}
+                      rel="nofollow"
                       onClick={() =>
                         trackStudioGoal("cta_click", {
                           stepId: "verse_card",

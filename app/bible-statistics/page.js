@@ -6,6 +6,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 
 import Link from "next/link";
 import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
+import StudySheetButton from "@/components/studio/StudySheetButton";
 import {
   statSections,
   totalStatCount,
@@ -220,6 +221,12 @@ export default function BibleStatisticsPage() {
                 organization that published it. Sources:{" "}
                 {sourceOrgs.join(", ")}. Last updated {STATS_UPDATED}.
               </p>
+              <StudySheetButton
+                resourceLabel="Bible Reading Statistics 2026 Summary Sheet"
+                buttonLabel="Email Printable 2026 Stats Sheet + Free Scripture Songs"
+                storyId="nativity"
+                trigger="bible_statistics_tldr"
+              />
             </div>
 
             {/* Jump links */}

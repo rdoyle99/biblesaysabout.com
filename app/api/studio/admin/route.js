@@ -47,6 +47,9 @@ function verdictFor(m) {
 const blank = (key) => ({
   key,
   visitors: 0,
+  modalViews: 0,
+  modalTaps: 0,
+  modalLeads: 0,
   ctaClicks: 0,
   studioStarts: 0,
   photoUploads: 0,
@@ -106,6 +109,15 @@ export async function GET(req) {
       const r = row(k);
       if (e.visitor_id) r._visitors.add(e.visitor_id);
       switch (e.event_name) {
+        case 'modal_shown':
+          r.modalViews += 1;
+          break;
+        case 'modal_interact':
+          r.modalTaps += 1;
+          break;
+        case 'modal_lead':
+          r.modalLeads += 1;
+          break;
         case 'cta_click':
           r.ctaClicks += 1;
           break;
@@ -168,6 +180,9 @@ export async function GET(req) {
         m.visitors = _visitors.size;
         m.name = group === 'ad' ? adNames[m.key] || null : null;
         m.totalCashCents = m.movieRevenueCents + m.clubCashCents;
+        m.totalLeads = m.posterLeads + m.modalLeads;
+        m.modalTapPct = m.modalViews ? Math.round((m.modalTaps / m.modalViews) * 1000) / 10 : null;
+        m.modalLeadPct = m.modalViews ? Math.round((m.modalLeads / m.modalViews) * 1000) / 10 : null;
         m.leadToSalePct = m.posterLeads ? Math.round((m.paidOrders / m.posterLeads) * 1000) / 10 : null;
         m.startToPreviewPct = m.studioStarts
           ? Math.round((m.characterPreviews / m.studioStarts) * 1000) / 10
@@ -183,14 +198,19 @@ export async function GET(req) {
         (a, b) =>
           b.spendCents - a.spendCents ||
           b.totalCashCents - a.totalCashCents ||
-          b.studioStarts - a.studioStarts ||
-          b.ctaClicks - a.ctaClicks
+          b.totalLeads - a.totalLeads ||
+          b.modalTaps - a.modalTaps ||
+          b.ctaClicks - a.ctaClicks ||
+          b.studioStarts - a.studioStarts
       );
 
     const totals = breakdown.reduce(
       (t, m) => {
         for (const k of [
           'visitors',
+          'modalViews',
+          'modalTaps',
+          'modalLeads',
           'ctaClicks',
           'studioStarts',
           'photoUploads',
@@ -212,6 +232,9 @@ export async function GET(req) {
       },
       {
         visitors: 0,
+        modalViews: 0,
+        modalTaps: 0,
+        modalLeads: 0,
         ctaClicks: 0,
         studioStarts: 0,
         photoUploads: 0,
@@ -229,6 +252,13 @@ export async function GET(req) {
       }
     );
     totals.totalCashCents = totals.movieRevenueCents + totals.clubCashCents;
+    totals.totalLeads = totals.posterLeads + totals.modalLeads;
+    totals.modalTapPct = totals.modalViews
+      ? Math.round((totals.modalTaps / totals.modalViews) * 1000) / 10
+      : null;
+    totals.modalLeadPct = totals.modalViews
+      ? Math.round((totals.modalLeads / totals.modalViews) * 1000) / 10
+      : null;
     totals.startToPreviewPct = totals.studioStarts
       ? Math.round((totals.characterPreviews / totals.studioStarts) * 1000) / 10
       : null;

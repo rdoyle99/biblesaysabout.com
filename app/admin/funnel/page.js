@@ -289,23 +289,39 @@ function AdminWarRoomInner() {
             </div>
           </div>
 
-          {/* Mac Mini Fulfillment Queue Status Strip */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E4DDD0]/80 text-xs tabular-nums">
-            <span className="font-bold text-[#5E667A]">Mini Render Pipeline:</span>
-            <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-900 font-semibold">
-              Script Review: {q.scriptReview ?? 0}
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 font-semibold">
-              Queued / Rendering: {q.queuedOrRendering ?? 0}
-            </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-semibold">
-              Delivered: {q.delivered ?? 0}
-            </span>
-            {(q.quarantined || 0) > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 font-bold">
-                Quarantined (check Mini logs): {q.quarantined}
+          {/* Modal Conversion & Mac Mini Fulfillment Queue Status Strip */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E4DDD0]/80 text-xs tabular-nums">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-[#5E667A]">Mini Render Pipeline:</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-900 font-semibold">
+                Script Review: {q.scriptReview ?? 0}
               </span>
-            )}
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 font-semibold">
+                Queued / Rendering: {q.queuedOrRendering ?? 0}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-semibold">
+                Delivered: {q.delivered ?? 0}
+              </span>
+              {(q.quarantined || 0) > 0 && (
+                <span className="px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 font-bold">
+                  Quarantined (check Mini logs): {q.quarantined}
+                </span>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-bold text-[#5E667A]">Conversion Modals:</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F2ECE1] text-[#16213E] font-semibold">
+                Views: {num(t.modalViews || 0)}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[#F2ECE1] text-[#16213E] font-semibold">
+                Step-1 Taps: {num(t.modalTaps || 0)}
+                {t.modalTapPct !== null && t.modalTapPct !== undefined ? ` (${t.modalTapPct}%)` : ''}
+              </span>
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-[#14533C] font-semibold">
+                Modal Emails: {num(t.modalLeads || 0)}
+                {t.modalLeadPct !== null && t.modalLeadPct !== undefined ? ` (${t.modalLeadPct}%)` : ''}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -354,9 +370,11 @@ function AdminWarRoomInner() {
           </div>
           <div className="bg-white rounded-xl border border-[#E4DDD0] p-3">
             <p className="text-[11px] font-semibold text-[#5E667A]">Email Leads</p>
-            <p className="text-lg font-extrabold text-[#16213E] mt-0.5">{num(t.posterLeads || 0)}</p>
+            <p className="text-lg font-extrabold text-[#16213E] mt-0.5">{num((t.posterLeads || 0) + (t.modalLeads || 0))}</p>
             <p className="text-[11px] text-[#5E667A]">
-              {hasSpend ? `CPA ${usd(t.leadCpaCents)}` : 'saved poster'}
+              {hasSpend
+                ? `CPA ${usd(t.leadCpaCents)}`
+                : `${num(t.posterLeads || 0)} poster · ${num(t.modalLeads || 0)} modal`}
             </p>
           </div>
           <div className="bg-white rounded-xl border border-[#E4DDD0] p-3">
@@ -393,6 +411,7 @@ function AdminWarRoomInner() {
                 <th className="py-3 px-3">Verdict</th>
                 {hasSpend && <th className="py-3 px-3">Spend</th>}
                 <th className="py-3 px-3">Visitors</th>
+                <th className="py-3 px-3">Modal</th>
                 <th className="py-3 px-3">CTA</th>
                 <th className="py-3 px-3">Starts</th>
                 <th className="py-3 px-3">Posters</th>
@@ -408,7 +427,7 @@ function AdminWarRoomInner() {
             <tbody className="divide-y divide-[#E4DDD0]">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={hasSpend ? 14 : 12} className="py-8 px-4 text-center text-xs text-[#5E667A]">
+                  <td colSpan={hasSpend ? 15 : 13} className="py-8 px-4 text-center text-xs text-[#5E667A]">
                     {loading ? 'Loading funnel data...' : 'No non-bot studio traffic in this time window yet.'}
                   </td>
                 </tr>
@@ -428,10 +447,13 @@ function AdminWarRoomInner() {
                       </td>
                       {hasSpend && <td className="py-2.5 px-3">{usd(r.spendCents)}</td>}
                       <td className="py-2.5 px-3">{num(r.visitors)}</td>
+                      <td className="py-2.5 px-3 whitespace-nowrap">
+                        {r.modalViews ? `${num(r.modalTaps)}/${num(r.modalViews)}` : '·'}
+                      </td>
                       <td className="py-2.5 px-3">{num(r.ctaClicks)}</td>
                       <td className="py-2.5 px-3">{num(r.studioStarts)}</td>
                       <td className="py-2.5 px-3">{num(r.characterPreviews)}</td>
-                      <td className="py-2.5 px-3">{num(r.posterLeads)}</td>
+                      <td className="py-2.5 px-3">{num((r.posterLeads || 0) + (r.modalLeads || 0))}</td>
                       {hasSpend && <td className="py-2.5 px-3">{usd(r.leadCpaCents)}</td>}
                       <td className="py-2.5 px-3">{num(r.checkoutOpens)}</td>
                       <td className="py-2.5 px-3 font-bold">{num(r.paidOrders)}</td>

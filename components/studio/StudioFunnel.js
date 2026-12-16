@@ -34,7 +34,7 @@ import {
   getTierConfig,
   buildLookalikeTraits,
 } from '@/lib/studio/config';
-import { trackStudioGoal, captureAttribution, getVisitorId } from '@/lib/studio/trackClient';
+import { trackStudioGoal, captureAttribution, getVisitorId, isLikelyBotClient } from '@/lib/studio/trackClient';
 
 const STORAGE_KEY = 'bsa_active_studio_order';
 
@@ -55,6 +55,7 @@ export default function StudioFunnel({ initialQuery = {} }) {
   const [giftGiver, setGiftGiver] = useState(getOccasionConfig(initOcc).defaultGiver);
   const [dedication, setDedication] = useState('');
   const [dedicationTouched, setDedicationTouched] = useState(false);
+  const [giftDetailsOpen, setGiftDetailsOpen] = useState(false);
 
   // Step 2: Photo vs 3-Tap Lookalike Builder
   const [characterMode, setCharacterMode] = useState('lookalike'); // 'photo' | 'lookalike'
@@ -81,10 +82,11 @@ export default function StudioFunnel({ initialQuery = {} }) {
   const [adjustText, setAdjustText] = useState('');
   const [adjustBusy, setAdjustBusy] = useState(false);
 
-  // Email Lead Gate
+  // Email Lead Gate (also offered inline during the render wait so nobody is lost waiting)
   const [email, setEmail] = useState('');
   const [emailSuggestion, setEmailSuggestion] = useState(null);
   const [emailSaving, setEmailSaving] = useState(false);
+  const [waitEmailSaved, setWaitEmailSaved] = useState(false);
 
   // Offer & Checkout State
   const [tierId, setTierId] = useState('heirloom');
@@ -133,14 +135,39 @@ export default function StudioFunnel({ initialQuery = {} }) {
       ...(initialQuery.verse ? { verse_ref: initialQuery.verse } : {}),
     });
 
-    if (!startedTracked.current) {
-      startedTracked.current = true;
-      trackStudioGoal('studio_start', {
-        stepId: fastTrackStep2 ? 'fast_track_step2' : 'landing',
-        storySlug: initStory,
-        occasion: initOcc,
-        entryPage: attr.entry_page,
-      });
+    if (!startedTracked.current && !isLikelyBotClient()) {
+      const fireStart = () => {
+        if (startedTracked.current) return;
+        startedTracked.current = true;
+        trackStudioGoal('studio_start', {
+          stepId: fastTrackStep2 ? 'fast_track_step2' : 'landing',
+          storySlug: initStory,
+          occasion: initOcc,
+          entryPage: attr.entry_page,
+        });
+      };
+      if (fastTrackStep2) {
+        fireStart();
+      } else {
+        // Require brief real visibility or human gesture so ephemeral headless crawlers never inflate starts
+        const onHuman = () => {
+          fireStart();
+          cleanup();
+        };
+        const timer = setTimeout(() => {
+          if (document.visibilityState === 'visible') fireStart();
+          cleanup();
+        }, 1400);
+        const cleanup = () => {
+          clearTimeout(timer);
+          window.removeEventListener('pointerdown', onHuman);
+          window.removeEventListener('keydown', onHuman);
+          window.removeEventListener('touchstart', onHuman);
+        };
+        window.addEventListener('pointerdown', onHuman, { once: true, passive: true });
+        window.addEventListener('keydown', onHuman, { once: true, passive: true });
+        window.addEventListener('touchstart', onHuman, { once: true, passive: true });
+      }
     }
 
     const resumeId = initialQuery.resume;
@@ -425,6 +452,37 @@ export default function StudioFunnel({ initialQuery = {} }) {
     }
   }
 
+  async function handleSaveWaitEmail(e, overrideEmail) {
+    e?.preventDefault();
+    setErrorMsg('');
+    const targetEmail = (overrideEmail || email).trim();
+    if (!targetEmail) {
+      setErrorMsg('Please enter your email address so we can send your finished 3D poster.');
+      return;
+    }
+    setEmailSaving(true);
+    try {
+      const updated = await saveDraftOrder({ email: targetEmail });
+      if (updated.emailSuggestion && !overrideEmail) {
+        setEmailSuggestion(updated.emailSuggestion);
+      } else {
+        setEmailSuggestion(null);
+      }
+      setWaitEmailSaved(true);
+      trackStudioGoal('poster_email_lead', {
+        orderId: updated.id,
+        stepId: 'wait_screen_saved',
+        storySlug,
+        occasion,
+        skipServer: true, // server already logged poster_email_lead
+      });
+    } catch (err) {
+      setErrorMsg(err.message);
+    } finally {
+      setEmailSaving(false);
+    }
+  }
+
   async function handleSaveEmailLead(e, overrideEmail) {
     e?.preventDefault();
     setErrorMsg('');
@@ -644,7 +702,7 @@ export default function StudioFunnel({ initialQuery = {} }) {
                   Put Your Child or Grandchild Inside a 3D Animated Bible Movie &amp; Blessing Song
                 </h1>
                 <p className="text-base text-[#2B3A55] leading-relaxed">
-                  Pick a faithful Bible adventure, upload one photo (or build their lookalike in 3 taps), and preview their 3D storybook portrait and movie poster free in 25 seconds. Ready for your TV on Christmas morning, with a printable Golden Gift Ticket tonight.
+                  Pick a faithful Bible adventure, upload one photo (or build their lookalike in 3 taps), and preview their 3D storybook portrait and movie poster free. Ready for your TV on Christmas morning, with a printable Golden Gift Ticket tonight.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-sm font-medium text-[#16213E]">
                   <div className="flex items-center gap-2 bg-[#FAF6F0] px-3 py-2 rounded-lg border border-[#E4DDD0]">
@@ -746,8 +804,8 @@ export default function StudioFunnel({ initialQuery = {} }) {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-2 border-t border-[#E4DDD0]">
-                <div className="space-y-2">
+              <div className="space-y-4 pt-2 border-t border-[#E4DDD0]">
+                <div className="space-y-2 max-w-xl">
                   <label htmlFor="child-first-name" className="block text-base font-bold text-[#16213E]">
                     2. Child&apos;s First Name
                   </label>
@@ -766,89 +824,109 @@ export default function StudioFunnel({ initialQuery = {} }) {
                   </p>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="block text-base font-bold text-[#16213E]">
-                    3. Who Is Giving This Gift?
-                  </label>
-                  <div className="flex flex-wrap gap-2">
-                    {GIFT_GIVER_PRESETS.map((preset) => (
-                      <button
-                        key={preset}
-                        type="button"
-                        onClick={() => setGiftGiver(preset)}
-                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors touch-manipulation ${
-                          giftGiver === preset
-                            ? 'bg-[#16213E] text-white border-[#16213E]'
-                            : 'bg-[#FAF6F0] text-[#2B3A55] border-[#E4DDD0] hover:border-[#16213E]/40'
-                        }`}
-                      >
-                        {preset}
-                      </button>
-                    ))}
-                  </div>
-                  <input
-                    type="text"
-                    maxLength={70}
-                    value={giftGiver}
-                    onChange={(e) => setGiftGiver(e.target.value)}
-                    aria-label="Custom gift giver line"
-                    className="w-full rounded-xl border border-[#D5CEC0] bg-white px-3.5 py-2.5 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Occasion Chips + Personal Dedication with Voice Dictation */}
-              <div className="space-y-3 pt-2 border-t border-[#E4DDD0]">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label htmlFor="dedication-box" className="text-sm font-bold text-[#16213E]">
-                    Occasion &amp; Family Dedication (printed on your Golden Gift Ticket &amp; closing screen)
-                  </label>
-                  <button
-                    type="button"
-                    onClick={toggleDictation}
-                    disabled={transcribing}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border touch-manipulation ${
-                      recording
-                        ? 'bg-red-600 text-white border-red-600'
-                        : 'bg-[#FAF6F0] text-[#16213E] border-[#E4DDD0] hover:border-[#16213E]/50'
-                    }`}
-                  >
-                    {recording ? <Square className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
-                    {transcribing ? 'Writing your words...' : recording ? 'Stop Recording' : 'Speak Dedication'}
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {GIFT_OCCASIONS.map((occ) => (
+                {/* Collapsible Gift Giver, Occasion & Dedication (smart defaults keep Step 1 effortless on mobile) */}
+                <div className="rounded-xl border border-[#E4DDD0] bg-[#FAF6F0]/80 px-4 py-3 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-xs text-[#2B3A55]">
+                      <span className="font-bold text-[#16213E]">Gift ticket line:</span>{' '}
+                      {occCfg.shortLabel} · {giftGiver}
+                    </div>
                     <button
-                      key={occ.id}
                       type="button"
-                      onClick={() => {
-                        setOccasion(occ.id);
-                        setDedicationTouched(false);
-                      }}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border touch-manipulation ${
-                        occasion === occ.id
-                          ? 'bg-[#C88A18]/20 border-[#C88A18] text-[#16213E]'
-                          : 'bg-white border-[#E4DDD0] text-[#5E667A] hover:text-[#16213E]'
-                      }`}
+                      onClick={() => setGiftDetailsOpen((v) => !v)}
+                      className="text-xs font-bold text-[#14533C] underline underline-offset-2 touch-manipulation"
                     >
-                      {occ.shortLabel}
+                      {giftDetailsOpen ? 'Hide gift details' : 'Customize gift giver, occasion or dedication'}
                     </button>
-                  ))}
-                </div>
+                  </div>
 
-                <textarea
-                  id="dedication-box"
-                  rows={2}
-                  maxLength={280}
-                  value={dedication}
-                  onChange={(e) => {
-                    setDedication(e.target.value);
-                    setDedicationTouched(true);
-                  }}
-                  className="w-full rounded-xl border border-[#D5CEC0] bg-white px-3.5 py-2.5 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
-                />
+                  {giftDetailsOpen && (
+                    <div className="space-y-4 pt-3 border-t border-[#E4DDD0]">
+                      <div className="space-y-2">
+                        <label className="block text-sm font-bold text-[#16213E]">
+                          Who Is Giving This Gift?
+                        </label>
+                        <div className="flex flex-wrap gap-2">
+                          {GIFT_GIVER_PRESETS.map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => setGiftGiver(preset)}
+                              className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-colors touch-manipulation ${
+                                giftGiver === preset
+                                  ? 'bg-[#16213E] text-white border-[#16213E]'
+                                  : 'bg-white text-[#2B3A55] border-[#E4DDD0] hover:border-[#16213E]/40'
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          type="text"
+                          maxLength={70}
+                          value={giftGiver}
+                          onChange={(e) => setGiftGiver(e.target.value)}
+                          aria-label="Custom gift giver line"
+                          className="w-full rounded-xl border border-[#D5CEC0] bg-white px-3.5 py-2.5 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
+                        />
+                      </div>
+
+                      <div className="space-y-3 pt-2 border-t border-[#E4DDD0]">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <label htmlFor="dedication-box" className="text-sm font-bold text-[#16213E]">
+                            Occasion &amp; Family Dedication (printed on your Golden Gift Ticket &amp; closing screen)
+                          </label>
+                          <button
+                            type="button"
+                            onClick={toggleDictation}
+                            disabled={transcribing}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border touch-manipulation ${
+                              recording
+                                ? 'bg-red-600 text-white border-red-600'
+                                : 'bg-white text-[#16213E] border-[#E4DDD0] hover:border-[#16213E]/50'
+                            }`}
+                          >
+                            {recording ? <Square className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
+                            {transcribing ? 'Writing your words...' : recording ? 'Stop Recording' : 'Speak Dedication'}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-2">
+                          {GIFT_OCCASIONS.map((occ) => (
+                            <button
+                              key={occ.id}
+                              type="button"
+                              onClick={() => {
+                                setOccasion(occ.id);
+                                setDedicationTouched(false);
+                              }}
+                              className={`px-3 py-1.5 rounded-full text-xs font-semibold border touch-manipulation ${
+                                occasion === occ.id
+                                  ? 'bg-[#C88A18]/20 border-[#C88A18] text-[#16213E]'
+                                  : 'bg-white border-[#E4DDD0] text-[#5E667A] hover:text-[#16213E]'
+                              }`}
+                            >
+                              {occ.shortLabel}
+                            </button>
+                          ))}
+                        </div>
+
+                        <textarea
+                          id="dedication-box"
+                          rows={2}
+                          maxLength={280}
+                          value={dedication}
+                          onChange={(e) => {
+                            setDedication(e.target.value);
+                            setDedicationTouched(true);
+                          }}
+                          className="w-full rounded-xl border border-[#D5CEC0] bg-white px-3.5 py-2.5 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -1164,27 +1242,112 @@ export default function StudioFunnel({ initialQuery = {} }) {
         {step === 3 && (
           <div className="bg-white rounded-2xl border border-[#E4DDD0] p-5 md:p-7 shadow-sm space-y-6">
             {previewState === 'drawing' && (
-              <div className="py-10 max-w-lg mx-auto text-center space-y-5">
-                <div className="w-16 h-16 rounded-2xl bg-[#FAF6F0] border border-[#E4DDD0] flex items-center justify-center mx-auto">
-                  <Sparkles className="w-8 h-8 text-[#C88A18] animate-pulse" />
+              <div className="py-6 max-w-2xl mx-auto space-y-6">
+                <div className="text-center space-y-4">
+                  {mainChar?.state === 'done' && mainChar?.mediaUrl ? (
+                    <div className="space-y-3">
+                      <img
+                        src={mainChar.mediaUrl}
+                        alt={`${childHero} 3D storybook character preview`}
+                        className="w-40 h-40 sm:w-48 sm:h-48 rounded-2xl object-cover mx-auto border-2 border-[#C88A18] shadow-md bg-white"
+                      />
+                      <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-[#14533C]">
+                        <Check className="w-3.5 h-3.5" />
+                        First look: {childHero}&apos;s 3D character is ready. Painting the movie poster now...
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="w-16 h-16 rounded-2xl bg-[#FAF6F0] border border-[#E4DDD0] flex items-center justify-center mx-auto">
+                      <Sparkles className="w-8 h-8 text-[#C88A18] animate-pulse" />
+                    </div>
+                  )}
+
+                  <h2 className="text-2xl font-bold text-[#16213E]">
+                    Illustrating {childHero} in &ldquo;{story.shortLabel}&rdquo;...
+                  </h2>
+                  <p className="text-sm text-[#5E667A]">
+                    {mainChar?.state === 'done'
+                      ? `Placing ${childHero} into the theatrical movie poster (${story.scriptureRef})...`
+                      : `Step 1 of 2: Painting ${childHero}'s 3D character portrait (~30 sec), then their theatrical movie poster (~30 sec).`}
+                  </p>
+                  <div className="w-full max-w-md mx-auto h-3 rounded-full bg-[#F2ECE1] overflow-hidden">
+                    <div
+                      className="h-full bg-[#14533C] transition-all duration-700 rounded-full"
+                      style={{ width: `${mainChar?.state === 'done' ? Math.max(drawPct, 68) : drawPct}%` }}
+                    />
+                  </div>
+                  <p className="text-xs font-semibold text-[#16213E] tabular-nums">
+                    {mainChar?.state === 'done' ? Math.max(drawPct, 68) : drawPct}% complete · Keep this tab open or save your email below
+                  </p>
                 </div>
-                <h2 className="text-2xl font-bold text-[#16213E]">
-                  Illustrating {childHero} in &ldquo;{story.shortLabel}&rdquo;...
-                </h2>
-                <p className="text-sm text-[#5E667A]">
-                  {drawPct < 45
-                    ? `Sketching ${childHero}'s 3D storybook character sheet so every scene stays true to their look...`
-                    : `Painting ${childHero}'s theatrical movie poster (${story.scriptureRef})...`}
-                </p>
-                <div className="w-full h-3 rounded-full bg-[#F2ECE1] overflow-hidden">
-                  <div
-                    className="h-full bg-[#14533C] transition-all duration-700 rounded-full"
-                    style={{ width: `${drawPct}%` }}
-                  />
+
+                {/* In-Wait Email Capture (captures lead during the 60s render so nobody is lost if they close the tab) */}
+                <div className="rounded-2xl border-2 border-[#16213E]/20 bg-[#FAF6F0] p-4 sm:p-5 space-y-3">
+                  {waitEmailSaved || order?.email ? (
+                    <div className="flex items-start gap-2.5 text-sm text-[#14533C] font-semibold">
+                      <Check className="w-5 h-5 shrink-0 mt-0.5" />
+                      <span>
+                        Saved to <strong>{order?.email || email}</strong>. We will email {childHero}&apos;s finished 3D poster automatically the moment it is done, and show it right here too.
+                      </span>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleSaveWaitEmail} className="space-y-2.5">
+                      <p className="text-sm font-bold text-[#16213E]">
+                        Want us to email {childHero}&apos;s free 3D poster the second it finishes?
+                      </p>
+                      <p className="text-xs text-[#5E667A]">
+                        Enter your email so you never lose {childHero}&apos;s character sheet even if you switch tabs.
+                      </p>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="email"
+                          required
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="your.email@example.com"
+                          className="flex-1 rounded-xl border border-[#D5CEC0] bg-white px-3.5 py-2.5 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
+                        />
+                        <button
+                          type="submit"
+                          disabled={emailSaving}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-sm px-5 py-2.5 shadow touch-manipulation disabled:opacity-50 whitespace-nowrap"
+                        >
+                          {emailSaving ? 'Saving...' : 'Email My Free Poster'}
+                        </button>
+                      </div>
+                      {emailSuggestion && (
+                        <div className="text-xs text-[#2B3A55] bg-white border border-[#E4DDD0] rounded-lg px-3 py-2 flex items-center justify-between">
+                          <span>Did you mean <strong>{emailSuggestion}</strong>?</span>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              setEmail(emailSuggestion);
+                              handleSaveWaitEmail(e, emailSuggestion);
+                            }}
+                            className="font-bold text-[#14533C] underline"
+                          >
+                            Use {emailSuggestion}
+                          </button>
+                        </div>
+                      )}
+                    </form>
+                  )}
+
+                  {/* Play real sample blessing song right inside the wait card */}
+                  <div className="pt-3 border-t border-[#E4DDD0] flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-[#2B3A55]">
+                      While we paint, hear a real custom vocal blessing song:
+                    </span>
+                    <button
+                      type="button"
+                      onClick={toggleSampleSong}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#14533C]/30 bg-white hover:bg-[#F2ECE1] text-[#14533C] font-bold text-xs px-3.5 py-2 touch-manipulation"
+                    >
+                      {sampleSongPlaying ? <VolumeX className="w-3.5 h-3.5" /> : <Music className="w-3.5 h-3.5" />}
+                      {sampleSongPlaying ? 'Pause Blessing Song' : 'Play Sample Blessing Song'}
+                    </button>
+                  </div>
                 </div>
-                <p className="text-xs font-semibold text-[#16213E] tabular-nums">
-                  {drawPct}% complete · Usually takes 20 to 35 seconds
-                </p>
               </div>
             )}
 
@@ -1305,49 +1468,75 @@ export default function StudioFunnel({ initialQuery = {} }) {
                       </div>
                     )}
 
-                    <form
-                      onSubmit={handleSaveEmailLead}
-                      className="rounded-xl border-2 border-[#16213E] bg-[#FAF6F0] p-5 space-y-3.5"
-                    >
-                      <h3 className="text-lg font-bold text-[#16213E]">
-                        Save {childHero}&apos;s Free Poster &amp; Unlock Your Movie Options
-                      </h3>
-                      <p className="text-xs text-[#5E667A]">
-                        Enter your email so we can keep {childHero}&apos;s 3D character sheet saved and send your private watch link and printable Golden Gift Ticket when ready.
-                      </p>
-                      <div className="flex flex-col sm:flex-row gap-2.5">
-                        <input
-                          type="email"
-                          required
-                          value={email}
-                          onChange={(e) => setEmail(e.target.value)}
-                          placeholder="your.email@example.com"
-                          className="flex-1 rounded-xl border border-[#D5CEC0] bg-white px-4 py-3 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
-                        />
+                    {order?.email ? (
+                      <div className="rounded-xl border-2 border-[#16213E] bg-[#FAF6F0] p-5 space-y-3.5">
+                        <div className="flex items-center gap-2 text-xs font-bold text-[#14533C]">
+                          <Check className="w-4 h-4 shrink-0" />
+                          <span>Saved &amp; emailed to {order.email}</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-[#16213E]">
+                          Ready to Turn {childHero}&apos;s Poster Into a 3D Movie &amp; Blessing Song?
+                        </h3>
+                        <p className="text-xs text-[#5E667A]">
+                          Watch our unedited 90-second sample movie, hear a real blessing song, and pick your keepsake edition with an instant printable Golden Gift Ticket.
+                        </p>
                         <button
-                          type="submit"
-                          disabled={emailSaving}
-                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-base px-6 py-3.5 shadow touch-manipulation disabled:opacity-50"
+                          type="button"
+                          onClick={() => {
+                            setStep(4);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                          }}
+                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-base px-6 py-3.5 shadow touch-manipulation"
                         >
-                          {emailSaving ? 'Saving...' : 'Save & See Film Packages'}
+                          <Sparkles className="w-4 h-4 text-[#E9C46A]" />
+                          See {childHero}&apos;s Film &amp; Song Packages
                         </button>
                       </div>
-                      {emailSuggestion && (
-                        <div className="text-xs text-[#2B3A55] bg-white border border-[#E4DDD0] rounded-lg px-3 py-2 flex items-center justify-between">
-                          <span>Did you mean <strong>{emailSuggestion}</strong>?</span>
+                    ) : (
+                      <form
+                        onSubmit={handleSaveEmailLead}
+                        className="rounded-xl border-2 border-[#16213E] bg-[#FAF6F0] p-5 space-y-3.5"
+                      >
+                        <h3 className="text-lg font-bold text-[#16213E]">
+                          Save {childHero}&apos;s Free Poster &amp; Unlock Your Movie Options
+                        </h3>
+                        <p className="text-xs text-[#5E667A]">
+                          Enter your email so we can keep {childHero}&apos;s 3D character sheet saved and send your private watch link and printable Golden Gift Ticket when ready.
+                        </p>
+                        <div className="flex flex-col sm:flex-row gap-2.5">
+                          <input
+                            type="email"
+                            required
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="your.email@example.com"
+                            className="flex-1 rounded-xl border border-[#D5CEC0] bg-white px-4 py-3 text-base text-[#16213E] focus:border-[#16213E] focus:outline-none"
+                          />
                           <button
-                            type="button"
-                            onClick={(e) => {
-                              setEmail(emailSuggestion);
-                              handleSaveEmailLead(e, emailSuggestion);
-                            }}
-                            className="font-bold text-[#14533C] underline"
+                            type="submit"
+                            disabled={emailSaving}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-base px-6 py-3.5 shadow touch-manipulation disabled:opacity-50"
                           >
-                            Use {emailSuggestion}
+                            {emailSaving ? 'Saving...' : 'Save & See Film Packages'}
                           </button>
                         </div>
-                      )}
-                    </form>
+                        {emailSuggestion && (
+                          <div className="text-xs text-[#2B3A55] bg-white border border-[#E4DDD0] rounded-lg px-3 py-2 flex items-center justify-between">
+                            <span>Did you mean <strong>{emailSuggestion}</strong>?</span>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                setEmail(emailSuggestion);
+                                handleSaveEmailLead(e, emailSuggestion);
+                              }}
+                              className="font-bold text-[#14533C] underline"
+                            >
+                              Use {emailSuggestion}
+                            </button>
+                          </div>
+                        )}
+                      </form>
+                    )}
                   </div>
                 </div>
               </div>
@@ -1467,7 +1656,7 @@ export default function StudioFunnel({ initialQuery = {} }) {
                   Choose {childHero}&apos;s Keepsake Edition
                 </h2>
                 <p className="text-sm text-[#5E667A]">
-                  Printed custom books ($44.99+ plus shipping) ended Christmas delivery today, December 14. Your digital film, blessing song, and printable Golden Gift Ticket deliver online in time for Christmas morning.
+                  Printed custom books have already passed Christmas shipping cutoffs. Your digital film, blessing song, and printable Golden Gift Ticket deliver online in time for Christmas morning.
                 </p>
               </div>
 

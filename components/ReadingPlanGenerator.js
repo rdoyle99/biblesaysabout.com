@@ -4,10 +4,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Music, Sparkles } from "lucide-react";
+import { Music, Sparkles, Mail } from "lucide-react";
 import { SCOPES, buildPlan, planStats, minutesLabel } from "@/lib/readingPlan";
 import { SAMPLE_SHOWCASE } from "@/lib/studio/config";
 import { trackStudioGoal } from "@/lib/studio/trackClient";
+import { openConversionModal } from "@/components/studio/ConversionModalLayer";
 
 const PRESETS = [30, 60, 90, 180, 365];
 
@@ -37,12 +38,35 @@ export default function ReadingPlanGenerator() {
     );
   }, [plan, start]);
 
+  const planResourceLabel = `${stats.days}-Day ${SCOPES[scope].label} Reading Plan`;
+  const buildPlanSummary = () => {
+    const firstFive = plan
+      .slice(0, 5)
+      .map((p, i) => `Day ${p.day}${dates ? ` (${dates[i]})` : ""}: ${p.ref}`)
+      .join("\n");
+    return [
+      `${planResourceLabel} (${stats.avgWords.toLocaleString("en-US")} words/day, ${minutesLabel(stats.avgMinutes)} a day)`,
+      `First 5 days:`,
+      firstFive,
+    ].join("\n");
+  };
+
+  const openPlanEmailModal = (trigger) => {
+    openConversionModal({
+      mode: "study",
+      resourceLabel: planResourceLabel,
+      planSummary: buildPlanSummary(),
+      storyId: storyForScope,
+      trigger,
+    });
+  };
+
   const asText = () => plan.map((p, i) => `Day ${p.day}${dates ? ` (${dates[i]})` : ""}: ${p.ref}`).join("\n");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(asText());
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      setTimeout(() => setCopied(false), 2500);
     } catch {
       /* clipboard blocked: the table is on the page */
     }
@@ -113,7 +137,15 @@ export default function ReadingPlanGenerator() {
         {stats.maxWords.toLocaleString("en-US")} ({stats.heaviest.ref}).
       </p>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => openPlanEmailModal("reading_plan_email_btn")}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-[#16213E] hover:bg-[#22325C] text-white font-semibold px-4 py-2 text-sm shadow-sm transition-colors touch-manipulation"
+        >
+          <Mail className="w-4 h-4 text-[#E9C46A]" />
+          Email My {stats.days}-Day Plan + Free Scripture Songs
+        </button>
         <button
           type="button"
           onClick={copy}
@@ -158,6 +190,8 @@ export default function ReadingPlanGenerator() {
             </Link>
             <Link
               href={`/create?story=${storyForScope}&occ=christmas&from=/bible-reading-plan`}
+              prefetch={false}
+              rel="nofollow"
               onClick={() =>
                 trackStudioGoal("cta_click", {
                   stepId: "reading_plan_studio",
