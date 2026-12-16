@@ -6,6 +6,7 @@ import StorybookInviteCard from '@/components/studio/StorybookInviteCard';
 const EXCLUDED_PREFIXES = [
   '/create',
   '/song',
+  '/study',
   '/studio',
   '/club',
   '/thanks',

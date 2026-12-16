@@ -186,7 +186,21 @@ export default function ReadingPlanGenerator() {
               className="inline-flex items-center gap-1.5 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-xs md:text-sm px-4 py-2.5 shadow touch-manipulation"
             >
               <Music className="w-4 h-4 text-[#E9C46A]" />
-              Verbatim Scripture Songs &amp; Stories ($39/yr)
+              Try Verbatim Scripture Songs ($1 for 7 Days)
+            </Link>
+            <Link
+              href="/study?from=/bible-reading-plan"
+              prefetch={false}
+              rel="nofollow"
+              onClick={() =>
+                trackStudioGoal("cta_click", {
+                  stepId: "reading_plan_binder",
+                  entryPage: "/bible-reading-plan",
+                })
+              }
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#14533C]/40 bg-white hover:bg-[#F2ECE1] text-[#14533C] font-bold text-xs md:text-sm px-4 py-2.5 touch-manipulation"
+            >
+              Printable 66-Book Study Binder ($9 PDF)
             </Link>
             <Link
               href={`/create?story=${storyForScope}&occ=christmas&from=/bible-reading-plan`}

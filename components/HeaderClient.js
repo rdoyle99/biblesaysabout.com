@@ -32,6 +32,7 @@ export default function HeaderClient({ topics: topicList }) {
   const hideStudioBar = [
     "/create",
     "/song",
+    "/study",
     "/studio",
     "/club",
     "/thanks",
@@ -156,6 +157,9 @@ export default function HeaderClient({ topics: topicList }) {
           </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/bible-verse-of-the-day">Verse of the Day</Link>
+          </Button>
+          <Button variant="ghost" size="sm" asChild>
+            <Link href="/study" prefetch={false}>Study Binder</Link>
           </Button>
           <Button variant="ghost" size="sm" asChild>
             <Link href="/club">Scripture Songs</Link>

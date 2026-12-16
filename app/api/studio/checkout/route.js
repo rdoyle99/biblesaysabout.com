@@ -65,7 +65,8 @@ export async function POST(req) {
     }
 
     const isThanksUpsell = source === 'thanks_upsell' && Boolean(linkedOrder);
-    const trialDays = isThanksUpsell ? 30 : 0;
+    const trialDays = isThanksUpsell ? 30 : Number(plan.trialDays || 0);
+    const introCents = isThanksUpsell ? 0 : Number(plan.introCents || 0);
     const customerEmail = linkedOrder?.email || (body?.email ? String(body.email).trim().toLowerCase() : '');
 
     const params = [
@@ -94,12 +95,24 @@ export async function POST(req) {
       ['metadata[source]', source],
       ['metadata[entry_page]', entryPage],
       ['metadata[trial_days]', String(trialDays)],
+      ['metadata[intro_cents]', String(introCents)],
       ['metadata[order_id]', linkedOrder?.id || ''],
       ['subscription_data[metadata][app]', 'bsa_club'],
       ['subscription_data[metadata][plan_id]', plan.id],
       ['subscription_data[metadata][source]', source],
       ['subscription_data[metadata][entry_page]', entryPage],
     ];
+
+    // $1 7-day intro pass: charge $1.00 immediately today while recurring $39/yr begins after 7-day trial
+    if (introCents > 0) {
+      params.push(['line_items[1][quantity]', 1]);
+      params.push(['line_items[1][price_data][currency]', 'usd']);
+      params.push(['line_items[1][price_data][unit_amount]', introCents]);
+      params.push([
+        'line_items[1][price_data][product_data][name]',
+        '7-Day Full Access Intro Pass (Verbatim Scripture Songs & Bible Stories)',
+      ]);
+    }
 
     if (linkedOrder?.stripe_customer_id) {
       params.push(['customer', linkedOrder.stripe_customer_id]);
@@ -141,6 +154,7 @@ export async function POST(req) {
   const tier = getTierConfig(ALL_TIERS.some((t) => t.id === tierId) ? tierId : order.tier_id);
   const story = getStoryConfig(order.story_slug || order.answers_json?.storySlug);
   const isSongCheckout = kind === 'song' || tier.id === 'song_only' || tier.id === 'song_plus_video';
+  const isStudyCheckout = kind === 'study' || tier.id === 'study_binder' || tier.id === 'study_bundle';
 
   let parentId = order.parent_order_id || null;
   if (!parentId && isUuid(secondFilmFromOrderId) && secondFilmFromOrderId !== order.id) {
@@ -171,18 +185,23 @@ export async function POST(req) {
 
   const childName = order.child_name || order.answers_json?.childName || 'Your Loved One';
   const songTitle = order.answers_json?.songTitle || `A Prayer for ${childName}`;
-  const productName = isSongCheckout
-    ? `${songTitle} (${tier.label})`
-    : `${childName}: ${story.posterSuffix} (${tier.label})`;
+  const productName = isStudyCheckout
+    ? `${childName}'s ${tier.label}`
+    : isSongCheckout
+      ? `${songTitle} (${tier.label})`
+      : `${childName}: ${story.posterSuffix} (${tier.label})`;
   const gap = tier.amountCents - amountCents;
   const attr = order.attribution_json || {};
-  const successUrl =
-    tier.id === 'song_only'
+  const successUrl = isStudyCheckout
+    ? `${base}/study?o=${order.id}&k=${order.client_token}&session_id={CHECKOUT_SESSION_ID}`
+    : tier.id === 'song_only'
       ? `${base}/order?o=${order.id}&k=${order.client_token}&session_id={CHECKOUT_SESSION_ID}`
       : `${base}/thanks?o=${order.id}&k=${order.client_token}&session_id={CHECKOUT_SESSION_ID}`;
-  const cancelUrl = isSongCheckout
-    ? `${base}/song?resume=${order.id}&k=${order.client_token}#unlock`
-    : `${base}/create?resume=${order.id}&k=${order.client_token}#offer`;
+  const cancelUrl = isStudyCheckout
+    ? `${base}/study?o=${order.id}&k=${order.client_token}#offer`
+    : isSongCheckout
+      ? `${base}/song?resume=${order.id}&k=${order.client_token}#unlock`
+      : `${base}/create?resume=${order.id}&k=${order.client_token}#offer`;
 
   const params = [
     ['mode', 'payment'],

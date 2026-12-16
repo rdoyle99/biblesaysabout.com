@@ -22,7 +22,7 @@ function ClubInner() {
   const memberParam = sp.get('member') || '';
   const fromParam = sp.get('from') || '/club';
 
-  const [planId, setPlanId] = useState('annual');
+  const [planId, setPlanId] = useState('trial_annual');
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -230,7 +230,7 @@ function ClubInner() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {CLUB_PLANS.map((plan) => {
                 const selected = planId === plan.id;
                 return (
@@ -238,22 +238,31 @@ function ClubInner() {
                     key={plan.id}
                     type="button"
                     onClick={() => setPlanId(plan.id)}
-                    className={`text-left rounded-2xl border p-5 transition-all touch-manipulation ${
+                    className={`text-left rounded-2xl border p-5 transition-all touch-manipulation flex flex-col justify-between ${
                       selected
                         ? 'border-[#16213E] ring-2 ring-[#16213E] bg-[#FAF6F0]'
                         : 'border-[#E4DDD0] bg-white hover:border-[#16213E]/40'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-base text-[#16213E]">{plan.label}</span>
-                      {plan.badge && (
-                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#14533C]/15 text-[#14533C]">
-                          {plan.badge}
-                        </span>
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-base text-[#16213E]">{plan.label}</span>
+                        {plan.badge && (
+                          <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#14533C]/15 text-[#14533C]">
+                            {plan.badge}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-2xl sm:text-3xl font-extrabold text-[#16213E] mt-2 tabular-nums">
+                        {plan.priceLabel}
+                      </p>
+                      {plan.afterPriceLabel && (
+                        <p className="text-xs font-semibold text-[#14533C] mt-0.5">
+                          {plan.afterPriceLabel}
+                        </p>
                       )}
+                      <p className="text-xs text-[#5E667A] mt-2 leading-relaxed">{plan.desc}</p>
                     </div>
-                    <p className="text-3xl font-extrabold text-[#16213E] mt-2 tabular-nums">{plan.priceLabel}</p>
-                    <p className="text-xs text-[#5E667A] mt-1">{plan.desc}</p>
                   </button>
                 );
               })}

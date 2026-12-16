@@ -41,6 +41,7 @@ const DISMISS_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
 const EXCLUDED_PREFIXES = [
   '/create',
   '/song',
+  '/study',
   '/studio',
   '/club',
   '/thanks',
@@ -953,9 +954,23 @@ export default function ConversionModalLayer() {
                     className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white font-bold text-sm px-5 py-3 shadow transition-colors"
                   >
                     <Music className="w-4 h-4 text-[#E9C46A]" />
-                    Explore Full Song Library ($39/yr)
+                    Try Full Song Library ($1 for 7 Days)
                   </Link>
                 </div>
+
+                <Link
+                  href={`/study?from=${encodeURIComponent(pathname)}`}
+                  prefetch={false}
+                  rel="nofollow"
+                  onClick={() => {
+                    stopAudio();
+                    setModalOpen(false);
+                  }}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#16213E]/25 bg-white hover:bg-[#F2ECE1] text-[#16213E] font-bold text-xs px-4 py-2.5 transition-colors"
+                >
+                  <BookOpen className="w-4 h-4 text-[#14533C]" />
+                  Build My 8-Page 66-Book Study Binder ($9 Printable PDF)
+                </Link>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <button

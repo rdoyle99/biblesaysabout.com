@@ -6,7 +6,7 @@ export default function robots() {
   const baseUrl = "https://www.biblesaysabout.com";
 
   // Retrieval bots need allow for AI citations; disallow parameterized studio/order URLs so crawlers never pollute funnel stats
-  const disallowPaths = ["/api/", "/private/", "/admin/", "/order", "/thanks", "/watch/", "/create?", "/song?"];
+  const disallowPaths = ["/api/", "/private/", "/admin/", "/order", "/thanks", "/watch/", "/create?", "/song?", "/study?"];
   const allowAll = {
     allow: "/",
     disallow: disallowPaths,

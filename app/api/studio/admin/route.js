@@ -161,7 +161,12 @@ export async function GET(req) {
       const r = row(k);
       r.clubSubscribes += 1;
       r.clubCashCents += c.amount_cents || 0;
-      const mrr = c.plan_id === 'annual' ? Math.round((c.amount_cents || 3900) / 12) : c.amount_cents || 999;
+      const mrr =
+        c.plan_id === 'trial_annual'
+          ? Math.round(3900 / 12)
+          : c.plan_id === 'annual'
+            ? Math.round((c.amount_cents || 3900) / 12)
+            : c.amount_cents || 999;
       r.clubMrrCents += mrr;
     }
 

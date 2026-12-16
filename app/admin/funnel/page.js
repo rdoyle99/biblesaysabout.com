@@ -175,6 +175,14 @@ function AdminWarRoomInner() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
             <Link
+              href="/study"
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4DDD0] bg-white hover:bg-[#F2ECE1] px-3 py-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[#14533C]" />
+              Study Quiz ($9 Binder)
+            </Link>
+            <Link
               href="/song"
               target="_blank"
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4DDD0] bg-white hover:bg-[#F2ECE1] px-3 py-1.5"
