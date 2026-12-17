@@ -46,3 +46,6 @@ tmp/
 
 # full Bible source texts for build scripts
 /.cache/
+
+# generated ad videos and scratch assets
+ads-out/
