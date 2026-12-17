@@ -4,6 +4,7 @@
 
 import { NextResponse } from "next/server";
 import { SITE_ID, SKUS } from "@/lib/receipts";
+import { pulseAttribution } from "@/lib/pulse";
 
 export const dynamic = "force-dynamic";
 
@@ -75,7 +76,7 @@ function resolveOrigin(request) {
   }
 }
 
-function buildStripeForm({ skuConfig, slug, kind, verseRef, successUrl, cancelUrl, includeBranding }) {
+function buildStripeForm({ skuConfig, slug, kind, verseRef, successUrl, cancelUrl, includeBranding, pulse = {} }) {
   const params = new URLSearchParams();
   params.set("mode", skuConfig.mode);
   params.set("allow_promotion_codes", "true");
@@ -93,12 +94,14 @@ function buildStripeForm({ skuConfig, slug, kind, verseRef, successUrl, cancelUr
     params.set("subscription_data[metadata][site]", SITE_ID);
     params.set("subscription_data[metadata][sku]", skuConfig.sku);
     params.set("subscription_data[metadata][slug]", slug);
+    for (const [k, v] of Object.entries(pulse)) params.set(`subscription_data[metadata][${k}]`, v);
   }
 
   params.set("metadata[site]", SITE_ID);
   params.set("metadata[sku]", skuConfig.sku);
   params.set("metadata[slug]", slug);
   params.set("metadata[kind]", kind);
+  for (const [k, v] of Object.entries(pulse)) params.set(`metadata[${k}]`, v);
   if (verseRef) {
     params.set("metadata[verseRef]", verseRef);
   }
@@ -153,6 +156,7 @@ export async function POST(request) {
   const successUrl = `${origin}${safeReturnPath}?checkout_session={CHECKOUT_SESSION_ID}&sku=${sku}`;
   const cancelUrl = `${origin}${safeReturnPath}`;
 
+  const pulse = pulseAttribution(request);
   let stripeRes = await fetch("https://api.stripe.com/v1/checkout/sessions", {
     method: "POST",
     headers: {
@@ -168,6 +172,7 @@ export async function POST(request) {
       successUrl,
       cancelUrl,
       includeBranding: true,
+      pulse,
     }).toString(),
     cache: "no-store",
   });
@@ -198,6 +203,7 @@ export async function POST(request) {
           successUrl,
           cancelUrl,
           includeBranding: false,
+          pulse,
         }).toString(),
         cache: "no-store",
       });

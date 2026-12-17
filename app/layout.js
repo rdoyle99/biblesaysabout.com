@@ -103,12 +103,7 @@ export default function RootLayout({ children }) {
           }}
         />
         <script async src="https://scripts.simpleanalyticscdn.com/latest.js"></script>
-        <script
-          defer
-          data-website-id={process.env.NEXT_PUBLIC_DATAFAST_ID || "dfid_ydEjY0qJDINbMKRtk29Qz"}
-          data-domain="biblesaysabout.com"
-          src="https://datafa.st/js/script.js"
-        ></script>
+        <script defer src="https://www.rpdoyle.com/pulse/p.js"></script>
         <script async src="https://ingest.getuserproof.com/sdk.js" data-site="a9ad605b-fb38-415b-880d-c0c76522a957"></script>
         <script
           type="application/ld+json"

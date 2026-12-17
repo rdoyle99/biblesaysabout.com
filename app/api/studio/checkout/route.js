@@ -10,6 +10,7 @@ import {
   calculateOrderCents,
 } from '@/lib/studio/config';
 import { isBotRequest } from '@/lib/studio/bots';
+import { pulseStripePairs } from '@/lib/pulse';
 import {
   json,
   loadOrderWithToken,
@@ -101,6 +102,7 @@ export async function POST(req) {
       ['subscription_data[metadata][plan_id]', plan.id],
       ['subscription_data[metadata][source]', source],
       ['subscription_data[metadata][entry_page]', entryPage],
+      ...pulseStripePairs(req, { subscription: true }),
     ];
 
     // $1 7-day intro pass: charge $1.00 immediately today while recurring $39/yr begins after 7-day trial
@@ -223,6 +225,7 @@ export async function POST(req) {
     ['metadata[story_slug]', story.id],
     ['metadata[entry_page]', order.entry_page || ''],
     ['metadata[ad_id]', attr.ad_id || ''],
+    ...pulseStripePairs(req),
     ['payment_intent_data[metadata][app]', 'bsa_studio'],
     ['payment_intent_data[metadata][order_id]', order.id],
     [
