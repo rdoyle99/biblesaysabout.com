@@ -8,7 +8,7 @@ import { getVersesByTopic } from "@/lib/verses";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, BarRows, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import matches from "@/lib/data/word-matches.json";
-import { mentionAnswer, readerSnippet } from "@/lib/wordMatches.mjs";
+import { formSummary, mentionAnswer, readerSnippet, sameWording } from "@/lib/wordMatches.mjs";
 import WordReader from "@/components/WordReader";
 import AmazonPicks from "@/components/AmazonPicks";
 import LessonPackSection from "@/components/LessonPackSection";
@@ -33,7 +33,7 @@ function topicName(slug) {
 
 function booksSentence(word, topBooks, mainName, nBooks) {
   if (!topBooks.length) return "";
-  const lead = `${cap(word)} appears in ${plural(nBooks, "book", "books")} of the 66 in the ${mainName}.`;
+  const lead = `The listed forms of ${word} appear in ${plural(nBooks, "book", "books")} of the 66 in the ${mainName}.`;
   const top = topBooks[0][1];
   const tiedTop = topBooks.filter(([, n]) => n === top).map(([b]) => b);
   if (topBooks.length === 1) return top === 1 ? `${lead} It is used once, in ${topBooks[0][0]}.` : `${lead} All ${fmt(top)} uses are in ${topBooks[0][0]}.`;
@@ -69,35 +69,30 @@ function answerFor(w) {
   const kjvForms = Object.entries(k.byForm).filter(([, n]) => n).map(([f, n]) => [k.display[f] || f, n]);
   const webForms = Object.entries(wb.byForm).filter(([, n]) => n).map(([f, n]) => [wb.display[f] || f, n]);
   const parts = [];
-  if (w.kind === "phrase" && !w.exactHeadline) {
-    parts.push(
-      `${label} appears ${times(k.total)} in the King James Version, in ${plural(k.verses, "verse", "verses")}` +
-        (kjvForms.length > 1 ? ` (${kjvForms.map(([f, n]) => `${f} ${fmt(n)}`).join(", ")}).` : ".")
-    );
-    parts.push(
-      `The World English Bible has it ${times(wb.total)}` +
-        (webForms.length > 1 ? ` (${webForms.map(([f, n]) => `${f} ${fmt(n)}`).join(", ")}).` : ".")
-    );
-  } else if (k.exact > 0) {
-    parts.push(`${label}${w.kjvLabel ? ` (spelled ${w.kjvLabel} in the KJV)` : ""} appears ${times(k.exact)} in the King James Version, in ${plural(k.exactVerses, "verse", "verses")}.`);
+  if (w.slug === "666") {
+    return `The number 666 is written out ${times(k.total)} in the King James Version and ${times(wb.total)} in the World English Bible. The KJV spellings are ${formSummary(w, "kjv")}.`;
+  }
+  if (!sameWording(w, "kjv")) {
+    return `The World English Bible uses “${w.word}” ${times(wb.exact)} in ${plural(wb.exactVerses, "verse", "verses")}. The King James Version uses these forms and related wordings: ${formSummary(w, "kjv")}.`;
+  }
+  if (k.exact > 0) {
+    parts.push(`${label} appears ${times(k.exact)} in the King James Version, in ${plural(k.exactVerses, "verse", "verses")}.`);
     if (k.total !== k.exact)
       parts.push(
         `Counting ${w.kind === "phrase" ? "the related wordings" : "every form"} (${kjvForms.map(([f]) => f).join(", ")}), it appears ${times(k.total)} in ${plural(k.verses, "verse", "verses")} across ${k.books} of the 66 books.`
       );
     else parts.push(`It is found in ${k.books} of the 66 books.`);
-    if (w.kind === "phrase") {
-      const bare = (s) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "");
-      if (!webForms.length) parts.push(`The World English Bible never uses this phrase.`);
-      else if (webForms.length === 1 && bare(webForms[0][0]) === bare(w.word)) parts.push(`The World English Bible has it ${times(wb.total)}.`);
-      else parts.push(`The World English Bible words it differently: ${webForms.map(([f, n]) => `${f} ${fmt(n)}`).join(", ")}.`);
-    }
-    else if (wb.exact === 0)
+    if (!sameWording(w, "web")) {
+      parts.push(`The World English Bible uses different wording: ${formSummary(w, "web")}.`);
+    } else if (w.kind === "phrase" && wb.total !== wb.exact) {
+      parts.push(`The World English Bible uses these wordings: ${formSummary(w, "web")}.`);
+    } else if (wb.exact === 0)
       parts.push(
         webForms.length
-          ? `The World English Bible never uses the word ${w.word}; it has ${webForms.map(([f, n]) => `${f} ${fmt(n)}`).join(", ")} instead.`
-          : `The World English Bible never uses the word ${w.word}.`
+          ? `The World English Bible never uses “${w.word}”; it has ${webForms.map(([f, n]) => `${f} ${fmt(n)}`).join(", ")} instead.`
+          : `The World English Bible never uses “${w.word}”.`
       );
-    else parts.push(`The World English Bible uses ${w.word} ${times(wb.exact)}${wb.total !== wb.exact ? ` (${fmt(wb.total)} with every form)` : ""}.`);
+    else parts.push(`The World English Bible uses “${w.word}” ${times(wb.exact)}${wb.total !== wb.exact ? ` (${fmt(wb.total)} with every form)` : ""}.`);
   } else if (PLURAL_QUERY[w.slug]) {
     parts.push(
       `${cap(PLURAL_QUERY[w.slug])} are mentioned ${times(wb.total)} in the World English Bible, in ${plural(wb.verses, "verse", "verses")} (${webForms.map(([f, n]) => `${f} ${fmt(n)}`).join(", ")}).`
@@ -105,6 +100,7 @@ function answerFor(w) {
     parts.push(`The King James Version never uses the word ${w.word}.`);
   } else {
     parts.push(`${label} does not appear in the King James Version.`);
+    if (k.total) parts.push(`The KJV uses these related forms: ${formSummary(w, "kjv")}.`);
     parts.push(
       `The World English Bible uses it ${times(wb.exact)}` +
         (wb.total !== wb.exact ? `, and ${times(wb.total)} counting ${webForms.map(([f]) => f).join(", ")}.` : ".")
@@ -126,7 +122,11 @@ export async function generateMetadata({ params }) {
   const meaningDesc = meaning
     ? `${cap(w.word)}: "${meaning.main.meaning}" in Hitchcock's 1869 name dictionary. Appears ${times(h.n)} in the ${h.name} (${plural(h.verses, "verse", "verses")}).`
     : "";
-  const description = readerSnippet(w.slug) && w.kind !== "phrase" && !meaning && !PLURAL_QUERY[w.slug]
+  const description = w.slug === "666"
+    ? `The number 666 is written out ${times(w.kjv.total)} in the KJV and ${times(w.web.total)} in the WEB. See each reference and spelling.`
+    : !sameWording(w, "kjv") || !sameWording(w, "web")
+    ? `“${w.word}” appears ${times(h.n)} in the ${h.name} (${plural(h.verses, "verse", "verses")}). Compare the wording and references in the KJV and WEB.`
+    : readerSnippet(w.slug) && w.kind !== "phrase" && !meaning && !PLURAL_QUERY[w.slug]
     ? `${cap(w.word)} appears ${times(h.n)} in the ${h.name} (${plural(h.verses, "verse", "verses")}). Find every reference by book and word form. Compare KJV and WEB counts.`
     : meaning
     ? meaningDesc.length + 25 <= 160 ? `${meaningDesc} Counts by form and book.` : meaningDesc
@@ -249,7 +249,7 @@ export default async function WordPage({ params }) {
               slug={w.slug}
               forms={Object.fromEntries(["kjv", "web"].map(id => [id, w[id + "Forms"].map(f => w[id].byForm[f] ? w[id].display[f] || f : null)]))}
               stats={[
-                { version: h.translation.toLowerCase(), exact: w.kind !== "phrase" || w.exactHeadline, label: `${w.kind === "phrase" ? "Uses" : "Exact word"} (${h.translation})`, value: fmt(h.n), note: `in ${plural(h.verses, "verse", "verses")}` },
+                { version: h.translation.toLowerCase(), exact: h.exact, label: `${!h.exact ? "Number" : w.kind === "phrase" ? "Exact phrase" : "Exact word"} (${h.translation})`, value: fmt(h.n), note: `in ${plural(h.verses, "verse", "verses")}` },
                 { version: "kjv", label: "Every form (KJV)", value: fmt(k.total), note: `in ${plural(k.verses, "verse", "verses")}` },
                 { version: "web", label: "Every form (WEB)", value: fmt(wb.total), note: `in ${plural(wb.verses, "verse", "verses")}` },
                 { href: "#books", label: `Books (${h.translation})`, value: `${main.books} of 66`, note: `${fmt(main.ot)} OT uses, ${fmt(main.nt)} NT uses` },

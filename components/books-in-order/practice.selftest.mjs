@@ -1,7 +1,7 @@
 /* Offline selftest: node components/books-in-order/practice.selftest.mjs */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { answer, buildSections, carryOn, firstTry, makeQuestion, nextSection, readScores, seeded, startRun, withScore } from "./practice.mjs";
+import { answer, buildSections, carryOn, firstTry, makeQuestion, nextSection, readScores, seeded, startRun, startsAttempt, withScore } from "./practice.mjs";
 
 const { books } = JSON.parse(readFileSync(new URL("../../lib/data/bible-books.json", import.meta.url)));
 const pick = (t) => books.filter((b) => b.testament === t).map((b) => b.name);
@@ -47,11 +47,17 @@ assert.deepEqual(startRun(ot, buildSections(otG)[0]), startRun(ot, buildSections
 const law = buildSections(otG)[0];
 let run = startRun(ot, law, 9);
 const bad = run.question.choices.find((c) => c !== "Genesis");
+assert.ok(startsAttempt(run, answer(ot, run, bad)));
+assert.ok(!startsAttempt(run, answer(ot, run, "Unknown")));
 run = answer(ot, run, bad);
+assert.ok(!startsAttempt(run, answer(ot, run, bad)));
 assert.equal(run.wrong, bad);
 assert.equal(answer(ot, run, "Genesis"), run, "no second tap after a miss");
 run = carryOn(ot, run);
 assert.equal(run.question.answer, "Exodus");
+assert.ok(!startsAttempt(run, answer(ot, run, "Exodus")));
+const replay = startRun(ot, law, 42);
+assert.ok(startsAttempt(replay, answer(ot, replay, "Genesis")));
 assert.equal(answer(ot, run, "Not a book"), run, "unknown choice ignored");
 assert.equal(carryOn(ot, run), run, "cannot skip without answering");
 for (let i = 0; i < 4; i++) run = answer(ot, run, run.question.answer);

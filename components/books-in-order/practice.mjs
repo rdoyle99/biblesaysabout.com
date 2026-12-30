@@ -84,6 +84,11 @@ function advance(allNames, run, queue) {
   return { ...run, queue: rest, asked, wrong: null, question: makeQuestion(allNames, next, seeded(run.seed + asked * 7919)) };
 }
 
+// Measure each section attempt once, even if the first choice was wrong.
+export function startsAttempt(run, next) {
+  return next !== run && run.asked === 1 && !run.wrong;
+}
+
 export function answer(allNames, run, choice) {
   if (run.done || run.wrong || !run.question.choices.includes(choice)) return run;
   const book = run.question.answer;

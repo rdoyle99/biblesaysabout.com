@@ -14,11 +14,13 @@ Search Console final data for December 1–28, 2026, web search, domain property
 | Site totals | 3,753 | 451,711 | 1,353 | 101,927 |
 | Word pages | 2,210 | 141,124 | 840 | 48,216 |
 | Three book lists in order | 366 | 73,463 | 117 | 14,149 |
-| New description, 191 word pages | 901 | 57,162 | 331 | 21,322 |
-| Original description, 152 word pages | 583 | 31,264 | 225 | 10,667 |
+| New description, 186 word pages | 890 | 56,278 | 325 | 21,010 |
+| Original description, 150 word pages | 574 | 30,911 | 220 | 10,557 |
 
 - Read engagement after seven full days. Check the Joy tap in UserProof, reader opens, filters and pagination per visitor, practice starts and finishes, engaged time, second pages and checkout starts per landing visit. Compare to the previous four weeks by device. Treat changes as directional because all pages got the tools.
-- Compare January 1–28 against December 1–28 after Search Console settles. Use readerSnippet in lib/wordMatches.mjs for the description split, excluding phrases, demon and pages showing a name meaning. Compare each group's change in click rate, separately for overall and Google AI features. Check position, device mix and large individual pages before expanding. Leave titles alone. Keep the original descriptions if the result is unclear.
+- Compare January 1–28 against December 1–28 after Search Console settles. Use readerSnippet in lib/wordMatches.mjs for the description split, excluding phrases, demon, pages showing a name meaning and any page where sameWording is false for either translation. Compare each group's change in click rate, separately for overall and Google AI features. Check position, device mix and large individual pages before expanding. Keep titles fixed within the test. Keep the original descriptions if the result is unclear.
+- Pre-launch check on the final groups, using 28-day windows ending November 2, November 30 and December 28. The new-description group had click rates of 1.61%, 1.75% and 1.58%. The original group had 1.66%, 2.09% and 1.86%. The gap moved by up to 0.29 percentage points before any change. A smaller swing is inconclusive. Even a larger one needs a check by page, device and position, plus a second window. The grouping uses slug parity and is observational.
+- On December 30, review found that the first configured form can be a translation equivalent. The reader, title and opening answer must agree on the literal wording. Keep alternate spellings and related phrases separately labelled. The number 666 is counted across written forms. Practice starts and completions both count section attempts, including retries.
 - For new topics, first find an unanswered query in current Google or Bing results. Check the leading page, explain what our own text analysis can add, and reject anything covered by an existing URL. Do not create aliases for word questions.
 
 ## Operator (seo-operator, set up 2026-10-02)

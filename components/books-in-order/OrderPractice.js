@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, RotateCcw } from "lucide-react";
 import { trackStudioGoal } from "@/lib/studio/trackClient";
-import { STORE_KEY, answer, buildSections, carryOn, firstTry, nextSection, readScores, startRun, withScore } from "./practice.mjs";
+import { STORE_KEY, answer, buildSections, carryOn, firstTry, nextSection, readScores, startRun, startsAttempt, withScore } from "./practice.mjs";
 
 const BUTTON =
   "min-h-11 rounded-lg border px-3 py-2 text-sm font-medium touch-manipulation transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
@@ -15,7 +15,6 @@ export default function OrderPractice({ groups, mode }) {
   const all = groups.flatMap((g) => g.names);
   const [run, setRun] = useState(() => startRun(all, sections[0]));
   const [scores, setScores] = useState({});
-  const started = useRef(false);
   const heading = useRef(null);
 
   useEffect(() => {
@@ -35,11 +34,8 @@ export default function OrderPractice({ groups, mode }) {
   }
 
   function choose(choice) {
-    if (!started.current) {
-      started.current = true;
-      track("books_order_practice_start", { section: run.sectionId });
-    }
     const next = answer(all, run, choice);
+    if (startsAttempt(run, next)) track("books_order_practice_start", { section: run.sectionId });
     setRun(next);
     if (next.done && !run.done) {
       track("books_order_practice_finish", { section: next.sectionId, score: `${firstTry(next)}/${next.total}` });

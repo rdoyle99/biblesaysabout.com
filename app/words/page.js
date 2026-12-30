@@ -45,8 +45,7 @@ export default function WordsIndex() {
             <div className="rounded-xl border bg-card p-5 md:p-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{ANSWER}</p>
               <p className="mt-4 text-sm text-muted-foreground">
-                The headline count is the exact word in the KJV (for a phrase like Holy Spirit, every wording together), or the World English
-                Bible when the KJV never uses the word. The KJV has {fmt(bible.kjv.words)} words in all. Each page shows the count by form, book and testament, the first and last
+                The headline counts the exact word or phrase in the translation shown. For 666, we count the number written out in words. The KJV has {fmt(bible.kjv.words)} words in all. Each page shows the count by form, book and testament, the first and last
                 mention, and where the two translations differ.
               </p>
             </div>
