@@ -1,17 +1,31 @@
 /* Books of the Bible in order: the ordered table (chapters, verses, KJV words, reading time) grouped by section */
 
 import Link from "next/link";
-import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, SITE, READING_WPM } from "@/lib/bibleData";
+import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, SITE, READER_DATE as UPDATED, READING_WPM } from "@/lib/bibleData";
 import { OT_GROUPS, NT_GROUPS, LIST_DATE } from "@/lib/bookLists";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import LessonPackSection from "@/components/LessonPackSection";
 import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import StudySheetButton from "@/components/studio/StudySheetButton";
+import OrderPractice from "@/components/books-in-order/OrderPractice";
 
 const list = (arr) => arr.map((b) => b.name).join(", ");
 const sum = (arr, f) => arr.reduce((s, b) => s + f(b), 0);
 const names = (arr) => `${arr[0].name} to ${arr.at(-1).name}`;
+
+const PRACTICE_LABELS = {
+  law: "Law",
+  history: "History",
+  poetry: "Poetry",
+  "major-prophets": "Major prophets",
+  "minor-prophets": "Minor prophets",
+  gospels: "Gospels",
+  acts: "Acts",
+  "pauls-letters": "Paul's letters",
+  "general-letters": "General letters",
+  prophecy: "Revelation",
+};
 
 const MODES = {
   all: {
@@ -20,8 +34,8 @@ const MODES = {
     h1: "Books of the Bible in order",
     set: books,
     groups: [...OT_GROUPS, ...NT_GROUPS],
-    answer: `The ${totals.books} books of the Bible in order run from Genesis to Revelation: ${totals.ot} Old Testament books (${names(otBooks)}) followed by ${totals.nt} New Testament books (${names(ntBooks)}). This is the Protestant order; together they hold ${fmt(totals.chapters)} chapters and ${fmt(bible.kjv.verses)} verses. The table gives each book's number, chapters, verses, King James word count and reading time.`,
-    description: `All ${totals.books} books of the Bible in order, Genesis to Revelation, grouped by Law, History, Poetry, Prophets, Gospels and Epistles, with chapters, verses and reading time.`,
+    answer: `The Bible has ${totals.books} books in the Protestant order, from Genesis to Revelation: ${totals.ot} in the Old Testament (${names(otBooks)}), then ${totals.nt} in the New Testament (${names(ntBooks)}).`,
+    description: `All ${totals.books} books of the Bible in order, Genesis to Revelation, in one numbered list. Then practice the order one section at a time, with chapters and reading times.`,
   },
   ot: {
     slug: "old-testament-books-in-order",
@@ -29,8 +43,8 @@ const MODES = {
     h1: "Old Testament books in order",
     set: otBooks,
     groups: OT_GROUPS,
-    answer: `The ${totals.ot} books of the Old Testament in order are ${list(otBooks)}. They split into five groups: the Law (${OT_GROUPS[0].list.length} books), History (${OT_GROUPS[1].list.length}), Poetry and wisdom (${OT_GROUPS[2].list.length}), the major prophets (${OT_GROUPS[3].list.length}) and the minor prophets (${OT_GROUPS[4].list.length}). Together they hold ${fmt(totals.otChapters)} chapters, ${fmt(totals.otVerses)} verses and ${fmt(totals.otWords)} words in the KJV.`,
-    description: `The ${totals.ot} Old Testament books in order, Genesis to Malachi, grouped by Law, History, Poetry and Prophets, with chapters, verses, words and reading time for each.`,
+    answer: `The Old Testament has ${totals.ot} books in the Protestant order, from ${names(otBooks)}: ${OT_GROUPS[0].list.length} of Law, ${OT_GROUPS[1].list.length} of History, ${OT_GROUPS[2].list.length} of Poetry and wisdom, ${OT_GROUPS[3].list.length} major prophets and ${OT_GROUPS[4].list.length} minor prophets.`,
+    description: `All ${totals.ot} Old Testament books in order, Genesis to Malachi, in one numbered list. Then practice which book comes next, from the Law to the Prophets.`,
   },
   nt: {
     slug: "new-testament-books-in-order",
@@ -38,8 +52,8 @@ const MODES = {
     h1: "New Testament books in order",
     set: ntBooks,
     groups: NT_GROUPS,
-    answer: `The ${totals.nt} books of the New Testament in order are ${list(ntBooks)}. They are the four Gospels, Acts, ${NT_GROUPS[2].list.length} letters of Paul, ${NT_GROUPS[3].list.length} general letters and Revelation. Together they hold ${fmt(totals.ntChapters)} chapters, ${fmt(totals.ntVerses)} verses and ${fmt(totals.ntWords)} words in the KJV.`,
-    description: `The ${totals.nt} New Testament books in order, Matthew to Revelation, grouped by Gospels, Acts, Epistles and Revelation, with chapters, verses and reading time.`,
+    answer: `The New Testament has ${totals.nt} books, from ${names(ntBooks)}: ${NT_GROUPS[0].list.length} Gospels, Acts, ${NT_GROUPS[2].list.length} letters of Paul, ${NT_GROUPS[3].list.length} general letters and Revelation.`,
+    description: `All ${totals.nt} New Testament books in order, Matthew to Revelation, in one numbered list. Then practice which book comes next, from the Gospels to the letters.`,
   },
 };
 
@@ -76,7 +90,7 @@ function Table({ rows, scope }) {
         <tbody>
           {rows.map((b) => (
             <tr key={b.slug} className="border-b last:border-0">
-              <td className="p-3 tabular-nums text-muted-foreground">{b.order}</td>
+              <td className="p-3 tabular-nums text-muted-foreground">{scope.indexOf(b) + 1}</td>
               <td className="p-3">
                 <Link href={`/books/${b.slug}`} className="underline underline-offset-2 hover:text-primary">{b.name}</Link>
               </td>
@@ -101,7 +115,7 @@ export default function BooksInOrder({ mode }) {
   const setWords = sum(set, (b) => b.words.kjv);
   const faqs = [
     { q: `What are the ${mode === "all" ? "books of the Bible in order" : mode === "ot" ? "Old Testament books in order" : "New Testament books in order"}?`, a: mode === "all" ? `${totals.ot} Old Testament books from ${names(otBooks)}, then ${totals.nt} New Testament books from ${names(ntBooks)}. The full numbered table is above.` : `${list(set)}.` },
-    { q: `How many books are in ${mode === "all" ? "the Bible" : mode === "ot" ? "the Old Testament" : "the New Testament"}?`, a: `${set.length} in the Protestant canon.${mode === "all" ? " Catholic Bibles have 73, adding Tobit, Judith, Wisdom, Sirach, Baruch and 1 and 2 Maccabees." : ""}` },
+    { q: `How many books are in ${mode === "all" ? "the Bible" : mode === "ot" ? "the Old Testament" : "the New Testament"}?`, a: `${set.length} in the Protestant canon.${mode === "all" ? " Catholic Bibles have 73, adding Tobit, Judith, Wisdom, Sirach, Baruch and 1 and 2 Maccabees." : mode === "ot" ? " Catholic Bibles have 46, adding Tobit, Judith, Wisdom, Sirach, Baruch and 1 and 2 Maccabees." : ""}` },
     { q: `How long does it take to read ${mode === "all" ? "the whole Bible" : mode === "ot" ? "the Old Testament" : "the New Testament"}?`, a: `${readingTime(setWords / READING_WPM)} at ${READING_WPM} words a minute (${fmt(setWords)} KJV words).` },
     { q: "Which book comes first and which last?", a: `${set[0].name} is first and ${set.at(-1).name} is last${mode === "all" ? "" : ` in the ${mode === "ot" ? "Old" : "New"} Testament`}; the ${mode === "all" ? "Bible" : mode === "ot" ? "Old Testament" : "New Testament"} runs ${set.length} books in all.` },
     { q: "Which books have only one chapter?", a: `${set.filter((b) => b.chapters === 1).map((b) => b.name).join(", ")}.` },
@@ -112,7 +126,7 @@ export default function BooksInOrder({ mode }) {
       { name: "Books of the Bible", url: `${SITE}/books-of-the-bible` },
       { name: m.h1, url },
     ]),
-    generateDataArticleSchema({ headline: m.h1, description: m.answer, url, datePublished: LIST_DATE, dateModified: LIST_DATE }),
+    generateDataArticleSchema({ headline: m.h1, description: m.answer, url, datePublished: LIST_DATE, dateModified: UPDATED }),
     generateFAQSchema(faqs)
   );
   const others = Object.entries(MODES).filter(([k]) => k !== mode);
@@ -128,37 +142,37 @@ export default function BooksInOrder({ mode }) {
             <div className="rounded-xl border bg-card p-5 md:p-6 mb-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{m.answer}</p>
               <div className="mt-4 pt-4 border-t">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                  <h2 className="text-sm font-semibold text-foreground">
-                    Quick Ordered List ({set.length} Books, {set[0].name} to {set.at(-1).name})
-                  </h2>
-                  <div className="flex flex-wrap gap-1.5 text-xs">
-                    {m.groups.map((g) => (
-                      <a
-                        key={g.id}
-                        href={`#${g.id}`}
-                        className="rounded-md border bg-muted/50 px-2 py-0.5 text-muted-foreground hover:text-foreground hover:border-primary/40 transition-colors"
-                      >
-                        {g.label} ({g.list.length})
-                      </a>
-                    ))}
-                  </div>
-                </div>
-                <ol className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-x-4 gap-y-1.5 text-sm">
+                <h2 className="text-lg font-semibold mb-2">
+                  All {set.length} books in order
+                </h2>
+                <ol className="columns-2 sm:columns-3 md:columns-4 gap-x-4 text-sm">
                   {set.map((b, idx) => (
-                    <li key={b.slug} className="truncate">
-                      <span className="inline-block w-6 font-mono text-xs text-muted-foreground tabular-nums">
-                        {mode === "nt" ? idx + 1 : b.order}.
-                      </span>
+                    <li key={b.slug} className="flex break-inside-avoid items-baseline">
+                      <span className="w-7 shrink-0 font-mono text-xs text-muted-foreground tabular-nums">{idx + 1}.</span>
                       <Link
                         href={`/books/${b.slug}`}
-                        className="font-medium hover:text-primary hover:underline underline-offset-2"
+                        className="py-1 font-medium hover:text-primary hover:underline underline-offset-2"
                       >
                         {b.name}
                       </Link>
                     </li>
                   ))}
                 </ol>
+                <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
+                  By section:{" "}
+                  {m.groups.map((g, i) => {
+                    const from = set.indexOf(g.list[0]) + 1;
+                    return (
+                      <span key={g.id}>
+                        {i > 0 ? ", " : ""}
+                        <a href={`#${g.id}`} className="underline underline-offset-2 hover:text-primary">{g.label}</a>{" "}
+                        {g.list.length === 1 ? from : `${from} to ${from + g.list.length - 1}`}
+                      </span>
+                    );
+                  })}
+                  . Learning them by heart?{" "}
+                  <a href="#practice" className="font-medium text-primary underline underline-offset-2">Practice the order</a>.
+                </p>
                 <StudySheetButton
                   resourceLabel={`${m.h1} Printable Cheat Sheet`}
                   buttonLabel={`Email Printable ${mode === "all" ? "66-Book" : `${set.length}-Book`} Cheat Sheet + Free Scripture Songs`}
@@ -166,7 +180,14 @@ export default function BooksInOrder({ mode }) {
                   trigger={`books_in_order_${mode}`}
                 />
               </div>
-              <p className="mt-4 text-xs text-muted-foreground">Updated October 22, 2026</p>
+              <p className="mt-4 text-xs text-muted-foreground">Updated December 30, 2026</p>
+            </div>
+            <div id="practice" className="mb-8 scroll-mt-20">
+              <h2 className="text-2xl md:text-3xl font-bold mb-2">Practice the order</h2>
+              <p className="text-muted-foreground mb-4 leading-relaxed">
+                Learn one section at a time. Pick the book that comes next. You’ll get another try at any you miss.
+              </p>
+              <OrderPractice mode={mode} groups={m.groups.map((g) => ({ id: g.id, label: PRACTICE_LABELS[g.id], names: g.list.map((b) => b.name) }))} />
             </div>
             <StatTiles
               stats={[
@@ -216,9 +237,9 @@ export default function BooksInOrder({ mode }) {
             <Link href="/how-long-is-the-bible" className="underline underline-offset-2 hover:text-primary">how long the Bible is</Link>.
           </p>
           <MethodNote text={METHOD} date={LIST_DATE} />
-          {mode === "all" && (
+          {mode !== "nt" && (
             <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
-              Catholic canon of 73 books:{" "}
+              Catholic canon of 73 books (46 in the Old Testament):{" "}
               <a href="https://bible.usccb.org/bible" className="underline underline-offset-2" rel="noopener">
                 USCCB
               </a>

@@ -3,6 +3,24 @@
 **Domain:** https://www.biblesaysabout.com · **DR:** 0.6 (2026-08-12) · **Plan:** Lite Ahrefs  
 **Pattern:** pSEO topic pages = `bible verses about {topic}` + `what does the bible say about {topic}`
 
+## Reader test, December 30, 2026
+
+Keep the existing URLs. The October Ahrefs and mobile competitor review in ~/codingprojects/seo-ops/sites/biblesays/research/2026-10-26b.md found that most word questions already had a page. The November 30 scale report found impressions for 666 of 686 word pages. UserProof finding 71bd032a-dec7-4021-9482-030b1c194587 recorded taps on a static count. The new reader shows references for every counted form. Its index comes from the same matching pass as the published totals. Run node lib/wordMatches.selftest.mjs after rebuilding. The three book lists keep the numbered list above practice. Run node components/books-in-order/practice.selftest.mjs.
+
+Search Console final data for December 1–28, 2026, web search, domain property. AI features are a subset of overall. Page sums may count impressions on multiple URLs.
+
+| Pages | Clicks | Impressions | AI clicks | AI impressions |
+| --- | ---: | ---: | ---: | ---: |
+| Site totals | 3,753 | 451,711 | 1,353 | 101,927 |
+| Word pages | 2,210 | 141,124 | 840 | 48,216 |
+| Three book lists in order | 366 | 73,463 | 117 | 14,149 |
+| New description, 191 word pages | 901 | 57,162 | 331 | 21,322 |
+| Original description, 152 word pages | 583 | 31,264 | 225 | 10,667 |
+
+- Read engagement after seven full days. Check the Joy tap in UserProof, reader opens, filters and pagination per visitor, practice starts and finishes, engaged time, second pages and checkout starts per landing visit. Compare to the previous four weeks by device. Treat changes as directional because all pages got the tools.
+- Compare January 1–28 against December 1–28 after Search Console settles. Use readerSnippet in lib/wordMatches.mjs for the description split, excluding phrases, demon and pages showing a name meaning. Compare each group's change in click rate, separately for overall and Google AI features. Check position, device mix and large individual pages before expanding. Leave titles alone. Keep the original descriptions if the result is unclear.
+- For new topics, first find an unanswered query in current Google or Bing results. Check the leading page, explain what our own text analysis can add, and reject anything covered by an existing URL. Do not create aliases for word questions.
+
 ## Operator (seo-operator, set up 2026-10-02)
 
 - State: `~/codingprojects/seo-ops/sites/biblesays/` (config, facts.json truth ledger, map.md, moves, runs). Run by hand: `run biblesays`.

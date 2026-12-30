@@ -3,10 +3,13 @@ import { OG_VIDEOS } from "@/lib/og-video";
 
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { words, getWord, books, fmt, headline, quoted, plural, METHOD, DATA_DATE, SITE } from "@/lib/bibleData";
+import { words, getWord, READER_DATE, books, fmt, headline, plural, METHOD, DATA_DATE, SITE } from "@/lib/bibleData";
 import { getVersesByTopic } from "@/lib/verses";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
-import { JsonLd, Breadcrumbs, StatTiles, BarRows, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
+import { JsonLd, Breadcrumbs, BarRows, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
+import matches from "@/lib/data/word-matches.json";
+import { mentionAnswer, readerSnippet } from "@/lib/wordMatches.mjs";
+import WordReader from "@/components/WordReader";
 import AmazonPicks from "@/components/AmazonPicks";
 import LessonPackSection from "@/components/LessonPackSection";
 import WallArtStudioCard from "@/components/WallArtStudioCard";
@@ -123,7 +126,9 @@ export async function generateMetadata({ params }) {
   const meaningDesc = meaning
     ? `${cap(w.word)}: "${meaning.main.meaning}" in Hitchcock's 1869 name dictionary. Appears ${times(h.n)} in the ${h.name} (${plural(h.verses, "verse", "verses")}).`
     : "";
-  const description = meaning
+  const description = readerSnippet(w.slug) && w.kind !== "phrase" && !meaning && !PLURAL_QUERY[w.slug]
+    ? `${cap(w.word)} appears ${times(h.n)} in the ${h.name} (${plural(h.verses, "verse", "verses")}). Find every reference by book and word form. Compare KJV and WEB counts.`
+    : meaning
     ? meaningDesc.length + 25 <= 160 ? `${meaningDesc} Counts by form and book.` : meaningDesc
     : PLURAL_QUERY[w.slug]
       ? `${cap(PLURAL_QUERY[w.slug])} are mentioned ${times(w.web.total)} in the World English Bible (${plural(w.web.verses, "verse", "verses")}); the KJV never uses the word ${w.word}. Counts by form and book.`
@@ -193,8 +198,10 @@ export default async function WordPage({ params }) {
   const curated = [...w.curated].sort((a, b) => (b.topics.includes(w.topic) - a.topics.includes(w.topic)) || b.topics.length - a.topics.length);
 
   const meaning = getPageMeaning(w.slug);
-  const dateModified = [meaning ? meaning.date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1);
+  const dateModified = [READER_DATE, meaning ? meaning.date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1);
 
+  const version = h.translation.toLowerCase();
+  const mentions = mentionAnswer(w, version, matches[w.slug][version], books);
   const faqs = [
     { q: questionFor(w), a: answer },
     {
@@ -205,7 +212,7 @@ export default async function WordPage({ params }) {
   if (main.first)
     faqs.push({
       q: `Where is ${w.word} first mentioned in the Bible?`,
-      a: `The first use in the ${mainName} is ${main.first.ref}: ${quoted(main.first.text)} The last is ${main.last.ref}.`,
+      a: mentions,
     });
   if (meaning) faqs.push({ q: `What does the name ${w.word} mean in the Bible?`, a: meaningSentence(meaning, w.word) });
   if (w.slug === "fear-not")
@@ -237,18 +244,19 @@ export default async function WordPage({ params }) {
               {w.note ? <p className="mt-4 text-muted-foreground leading-relaxed">{w.note}</p> : null}
               {skippedLine(w) ? <p className="mt-4 text-muted-foreground leading-relaxed">{skippedLine(w)}</p> : null}
             </div>
-            <StatTiles
+            <WordReader
+              key={w.slug}
+              slug={w.slug}
+              forms={Object.fromEntries(["kjv", "web"].map(id => [id, w[id + "Forms"].map(f => w[id].byForm[f] ? w[id].display[f] || f : null)]))}
               stats={[
-                { label: `${w.kind === "phrase" ? "Uses" : "Exact word"} (${h.translation})`, value: fmt(h.n), note: `in ${plural(h.verses, "verse", "verses")}` },
-                { label: "Every form (KJV)", value: fmt(k.total), note: `in ${plural(k.verses, "verse", "verses")}` },
-                { label: "Every form (WEB)", value: fmt(wb.total), note: `in ${plural(wb.verses, "verse", "verses")}` },
-                { label: "Books", value: `${main.books} of 66`, note: `${fmt(main.ot)} OT uses, ${fmt(main.nt)} NT uses` },
+                { version: h.translation.toLowerCase(), exact: w.kind !== "phrase" || w.exactHeadline, label: `${w.kind === "phrase" ? "Uses" : "Exact word"} (${h.translation})`, value: fmt(h.n), note: `in ${plural(h.verses, "verse", "verses")}` },
+                { version: "kjv", label: "Every form (KJV)", value: fmt(k.total), note: `in ${plural(k.verses, "verse", "verses")}` },
+                { version: "web", label: "Every form (WEB)", value: fmt(wb.total), note: `in ${plural(wb.verses, "verse", "verses")}` },
+                { href: "#books", label: `Books (${h.translation})`, value: `${main.books} of 66`, note: `${fmt(main.ot)} OT uses, ${fmt(main.nt)} NT uses` },
               ]}
             />
           </div>
         </section>
-
-        <LessonPackSection slug={w.slug} kind="word" returnPath={`/words/${w.slug}`} />
 
         <Section
           title={`${cap(w.word)} in the King James Version and the World English Bible`}
@@ -291,6 +299,8 @@ export default async function WordPage({ params }) {
           ) : null}
         </Section>
 
+        <LessonPackSection slug={w.slug} kind="word" returnPath={`/words/${w.slug}`} />
+
         {meaning ? (
           <Section title={`What the name ${w.word} means`} intro={meaningSentence(meaning, w.word)}>
             <p className="text-muted-foreground leading-relaxed">
@@ -309,6 +319,7 @@ export default async function WordPage({ params }) {
 
         {topBooks.length ? (
           <Section
+            id="books"
             title={`Which books mention ${w.word} most`}
             intro={booksSentence(w.word, topBooks, mainName, main.books)}
             muted
@@ -323,8 +334,9 @@ export default async function WordPage({ params }) {
         ) : null}
 
         {main.first ? (
-          <Section title={`First and last mention of ${w.word}`}>
+          <Section title={`First and last mention of ${w.word}`} intro={mentions}>
             <div className="space-y-4">
+              <p className="font-medium">First and last matches across all listed forms</p>
               <VerseQuote reference={main.first.ref} text={main.first.text} translation={h.translation} />
               {main.last.ref !== main.first.ref ? <VerseQuote reference={main.last.ref} text={main.last.text} translation={h.translation} /> : null}
               {main.mostInVerse ? (
@@ -447,7 +459,7 @@ export default async function WordPage({ params }) {
             </Link>
             .
           </p>
-          <MethodNote text={METHOD} date={dateModified} />
+          <MethodNote text={METHOD} date={w.modified || w.added || DATA_DATE} />
         </Section>
       </div>
     </>

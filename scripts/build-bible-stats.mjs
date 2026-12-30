@@ -220,9 +220,10 @@ function countWord(id, entry) {
   let ot = 0;
   let nt = 0;
   const hits = [];
+  const matches = [];
   for (const r of rows[id]) {
     const lw = r.words.map((w) => w.toLowerCase());
-    let inVerse = 0;
+    const matched = [];
     forms.forEach((parts, fi) => {
       for (let i = 0; i + parts.length <= lw.length; i++) {
         if (parts.every((p, j) => lw[i + j] === p) && !excluded.some((ex) => ex.every((p, j) => lw[i + j] === p)) && !(i > 0 && after.has(lw[i - 1]))) {
@@ -233,7 +234,7 @@ function countWord(id, entry) {
             skipped[cp] = (skipped[cp] || 0) + 1;
             continue;
           }
-          inVerse++;
+          matched.push(fi);
           byForm[entry.forms[fi]]++;
           const original = r.words.slice(i, i + parts.length).join(" ");
           if (entry.cases) byCase[original] = (byCase[original] || 0) + 1;
@@ -242,7 +243,9 @@ function countWord(id, entry) {
         }
       }
     });
+    const inVerse = matched.length;
     if (!inVerse) continue;
+    matches.push([r.bi, r.ch, r.v, ...matched]);
     total += inVerse;
     byBook[r.book] = (byBook[r.book] || 0) + inVerse;
     if (BOOKS[r.bi][3] === "OT") ot += inVerse;
@@ -251,15 +254,9 @@ function countWord(id, entry) {
   }
   const headParts = forms[0];
   const exact = byForm[entry.forms[0]];
-  const exactVerses = rows[id].filter((r) => {
-    const lw = r.words.map((w) => w.toLowerCase());
-    for (let i = 0; i + headParts.length <= lw.length; i++) {
-      const cp = entry.kind === "name" ? compoundAt(r, lw, i, headParts) : null;
-      if (cp && cp.toLowerCase().replace(/ /g, "-") !== headParts.join("-") && !allowed.has(cp.toLowerCase().replace(/ /g, "-"))) continue;
-      if (headParts.every((p, j) => lw[i + j] === p) && !excluded.some((ex) => ex.every((p, j) => lw[i + j] === p)) && !(i > 0 && after.has(lw[i - 1]))) return true;
-    }
-    return false;
-  }).length;
+  // Use the same accepted hits for the headline and reader, including compound exclusions.
+  const exactVerses = matches.filter((row) => row.includes(0, 3)).length;
+  concordance[entry.slug][id] = matches;
   const most = [...hits].sort((a, b) => b.n - a.n)[0] || null;
   const tied = most ? hits.filter((h) => h.n === most.n && h.ref !== most.ref).map((h) => h.ref) : [];
   return {
@@ -298,7 +295,9 @@ const addedOn = new Map((prevWords ? prevWords.words : []).map((w) => [w.slug, w
 const prevBySlug = new Map((prevWords ? prevWords.words : []).map((w) => [w.slug, w]));
 const contentKey = (w) => JSON.stringify([w.note, w.kjvForms, w.webForms, w.kjv && w.kjv.total, w.web && w.web.total]);
 const words = [];
+const concordance = {};
 for (const entry of WORDS) {
+  concordance[entry.slug] = {};
   const k = countWord("kjv", entry);
   const w = countWord("web", entry.web ? { ...entry, forms: entry.web } : entry);
   // verses on our topic pages that contain the word in the WEB text we display
@@ -346,7 +345,9 @@ for (const entry of WORDS) {
   const prev = prevBySlug.get(entry.slug);
   cur.modified = prev && contentKey(prev) === contentKey(cur) ? prev.modified || prev.added || prevWords.generated : today;
 }
-fs.writeFileSync(path.join(outDir, "bible-words.json"), JSON.stringify({ generated: today, words }));
+fs.writeFileSync(path.join(outDir, "word-matches.json"), JSON.stringify(concordance));
+const generated = JSON.stringify(prevWords?.words) === JSON.stringify(words) ? prevWords.generated : today;
+fs.writeFileSync(path.join(outDir, "bible-words.json"), JSON.stringify({ generated, words }));
 
 console.log("KJV", bible.kjv.verses, "verses", bible.kjv.words, "words", bible.kjv.chapters, "chapters", bible.kjv.readingHours, "h");
 console.log("WEB", bible.web.verses, "verses", bible.web.words, "words", bible.web.readingHours, "h; WEB omits", webMissing.length, webMissing.join(", "));

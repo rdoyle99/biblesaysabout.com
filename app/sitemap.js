@@ -1,7 +1,7 @@
 /* Sitemap - lastmod is each page's content date, never the build date */
 
 import { getAllTopics, getVersesByTopic, topicCategories } from "@/lib/verses";
-import { books, words, DATA_DATE, WORDS_DATE } from "@/lib/bibleData";
+import { books, words, READER_DATE, DATA_DATE, WORDS_DATE } from "@/lib/bibleData";
 import { STATS_UPDATED } from "@/lib/bibleStats";
 import { PLANS, PLAN_DATE } from "@/lib/readingPlan";
 import { LIST_DATE, RANK_DATE, RANK_SLUGS } from "@/lib/bookLists";
@@ -53,7 +53,7 @@ export default function sitemap() {
     { url: `${baseUrl}/books-of-the-bible`, lastModified: DATA_DATE, priority: 0.9 },
     { url: `${baseUrl}/bible-by-the-numbers`, lastModified: DATA_DATE, priority: 0.9 },
     { url: `${baseUrl}/how-long-does-it-take-to-read-the-bible`, lastModified: DATA_DATE, priority: 0.9 },
-    ...["books-of-the-bible-in-order", "old-testament-books-in-order", "new-testament-books-in-order", "how-long-is-the-bible"].map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: LIST_DATE, priority: 0.9 })),
+    ...["books-of-the-bible-in-order", "old-testament-books-in-order", "new-testament-books-in-order", "how-long-is-the-bible"].map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: slug === "how-long-is-the-bible" ? LIST_DATE : READER_DATE, priority: 0.9 })),
     ...RANK_SLUGS.map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: RANK_DATE, priority: 0.8 })),
     { url: `${baseUrl}/words`, lastModified: WORDS_DATE, priority: 0.8 },
     { url: `${baseUrl}/bible-names`, lastModified: NAMES_DATE, priority: 0.8 },
@@ -97,7 +97,7 @@ export default function sitemap() {
 
   const wordPages = words.map((w) => ({
     url: `${baseUrl}/words/${w.slug}`,
-    lastModified: [getPageMeaning(w.slug) ? getPageMeaning(w.slug).date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1),
+    lastModified: [READER_DATE, getPageMeaning(w.slug) ? getPageMeaning(w.slug).date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1),
     priority: 0.7,
   }));
 
