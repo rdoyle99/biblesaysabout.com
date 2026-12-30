@@ -16,7 +16,7 @@
  * so a reader can check the answer even without JavaScript.
  * Only the data request depends on the interactive controls.
  */
-import { matchLabel } from "@/lib/wordMatches.mjs";
+import { matchLabel, readerChange } from "@/lib/wordMatches.mjs";
 import { trackStudioGoal } from "@/lib/studio/trackClient";
 import { useEffect, useRef, useState } from "react";
 
@@ -37,7 +37,7 @@ export default function WordReader({ slug, stats, forms }) {
     const query = new URLSearchParams({ word: slug, version, page });
     if (form !== "") query.set("form", form);
     if (book !== "") query.set("book", book);
-    if (selection.tile !== null && !page) panel.current.scrollIntoView({ block: "nearest" });
+    if (selection.event === "word_reader_open") panel.current.scrollIntoView({ block: "nearest" });
     fetch("/api/word-matches?" + query, { signal: controller.signal })
       .then(response => {
         if (!response.ok) throw Error();
@@ -47,14 +47,25 @@ export default function WordReader({ slug, stats, forms }) {
         if (controller.signal.aborted) return;
         setLoading(false);
         setResult(data);
-        const event = page ? "word_reader_page" : book !== "" || selection.tile === null ? "word_reader_filter" : "word_reader_open";
-        trackStudioGoal(event, { skipServer: true, meta: { slug, version } });
+        trackStudioGoal(selection.event, { skipServer: true, meta: { slug, version } });
       })
       .catch(() => { if (!controller.signal.aborted) { setLoading(false); setResult(old => ({ books: old?.books, error: true })); } });
     return () => controller.abort();
   }, [selection, slug]);
 
   const { version, form, book, page } = selection || {};
+  const paging = result?.verses > result?.size && (
+    <div className="flex gap-4 items-center my-4">
+      {[-1, 1].map(step => <button key={step} className="border rounded-lg p-2 disabled:opacity-40"
+        disabled={loading || page + step < 0 || (page + step) * result.size >= result.verses}
+        onClick={() => {
+          choose(readerChange(selection, { page: page + step }));
+          panel.current.focus({ preventScroll: true });
+          panel.current.scrollIntoView({ block: "start" });
+        }}>{step < 0 ? "Previous" : "Next"}</button>)}
+      <span className="text-sm">{page + 1} of {Math.ceil(result.verses / result.size)}</span>
+    </div>
+  );
   return (
     <>
       <p className="mb-3 font-medium">Choose a count to see the verses behind it.</p>
@@ -71,24 +82,24 @@ export default function WordReader({ slug, stats, forms }) {
           if (s.href) return <a key={s.label} className={style} href={s.href}>{content}</a>;
           return <button key={s.label} type="button" aria-expanded={selection?.tile === i}
             aria-controls="word-reader" onClick={() => choose(selection?.tile === i ? null : {
-              tile: i, version: s.version, form: s.exact ? "0" : "", book: "", page: 0,
+              tile: i, event: "word_reader_open", version: s.version, form: s.exact ? "0" : "", book: "", page: 0,
             })} className={style}>{content}</button>;
         })}
       </div>
-      <div id="word-reader" ref={panel} hidden={!selection} className="mt-5 rounded-xl bg-card border p-4 scroll-mt-24">
+      <div id="word-reader" ref={panel} tabIndex={-1} hidden={!selection} className="mt-5 rounded-xl bg-card border p-4 scroll-mt-24">
         {selection && <>
           <h2 className="font-semibold text-xl mb-3">{version.toUpperCase()} matches</h2>
           <div className="flex gap-3 flex-wrap">
             <label className="max-w-full">Form
               <select className="block border rounded-lg p-2 max-w-full" value={form}
-                onChange={e => choose({ ...selection, tile: null, form: e.target.value, book: "", page: 0 })}>
+                onChange={e => choose(readerChange(selection, { form: e.target.value }))}>
                 <option value="">All forms</option>
                 {forms[version].map((name, i) => name && <option key={i} value={i}>{name}</option>)}
               </select>
             </label>
             {result?.books && <label>Book
               <select className="block border rounded-lg p-2" value={book}
-                onChange={e => choose({ ...selection, tile: null, book: e.target.value, page: 0 })}>
+                onChange={e => choose(readerChange(selection, { book: e.target.value }))}>
                 <option value="">All books</option>
                 {Object.entries(result.books).map(([i, name]) => <option key={i} value={i}>{name}</option>)}
               </select>
@@ -101,18 +112,14 @@ export default function WordReader({ slug, stats, forms }) {
           </div>
           {result?.rows?.length > 0 && <>
             <p className="text-sm text-muted-foreground">{version === "kjv" ? "King James Version (KJV)" : "World English Bible (WEB)"}</p>
-            {result.verses > result.size && <div className="flex gap-4 items-center mt-4">
-              {[-1, 1].map(step => <button key={step} className="border rounded-lg p-2 disabled:opacity-40"
-                disabled={page + step < 0 || (page + step) * result.size >= result.verses}
-                onClick={() => choose({ ...selection, page: page + step })}>{step < 0 ? "Previous" : "Next"}</button>)}
-              <span className="text-sm">{page + 1} of {Math.ceil(result.verses / result.size)}</span>
-            </div>}
+            {paging}
             <ol aria-busy={loading} className="divide-y aria-busy:invisible">
               {result.rows.map(row => <li key={row.ref} className="py-4">
                 <h3 className="font-semibold">{row.ref} <span className="font-normal text-primary"> · {matchLabel(row.matches)}</span></h3>
                 <p className="scripture-text mt-2 leading-loose">{row.text}</p>
               </li>)}
             </ol>
+            {paging}
           </>}
           <button className="underline" onClick={() => choose(null)}>Close verses</button>
         </>}
