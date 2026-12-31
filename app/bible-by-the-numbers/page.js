@@ -1,3 +1,4 @@
+import { COUNT_DATE } from "@/lib/wordCounts.mjs";
 import { OG_VIDEOS } from "@/lib/og-video";
 /* The Bible by the numbers: verses, chapters, words, and the longest, shortest and middle verse and chapter */
 
@@ -62,7 +63,7 @@ export default function BibleByTheNumbers() {
       { name: "Home", url: SITE },
       { name: "The Bible by the Numbers", url: URL },
     ]),
-    generateDataArticleSchema({ headline: "The Bible by the numbers", description: ANSWER, url: URL, datePublished: DATA_DATE, dateModified: DATA_DATE }),
+    generateDataArticleSchema({ headline: "The Bible by the numbers", description: ANSWER, url: URL, datePublished: DATA_DATE, dateModified: COUNT_DATE }),
     generateFAQSchema(faqs)
   );
   const longestChapters = books
@@ -111,8 +112,8 @@ export default function BibleByTheNumbers() {
           <p className="text-muted-foreground">
             The Old Testament holds {fmt(totals.otWords)} of the KJV&apos;s words ({Math.round((totals.otWords / k.words) * 100)}%) and the New
             Testament {fmt(totals.ntWords)}. See{" "}
-            <Link href="/books-of-the-bible" className="underline underline-offset-2 hover:text-primary">
-              every book&apos;s word count
+            <Link href="/how-long-is-the-bible#by-book" className="underline underline-offset-2 hover:text-primary">
+              KJV and WEB word counts by book
             </Link>{" "}
             or{" "}
             <Link href="/words" className="underline underline-offset-2 hover:text-primary">

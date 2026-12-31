@@ -3,6 +3,16 @@
 **Domain:** https://www.biblesaysabout.com · **DR:** 0.6 (2026-08-12) · **Plan:** Lite Ahrefs  
 **Pattern:** pSEO topic pages = `bible verses about {topic}` + `what does the bible say about {topic}`
 
+## Bible word counts, December 31, 2026
+
+Keep /how-long-is-the-bible as the page for total words, pages and hours. /words owns individual word frequency. /bible-by-the-numbers leads with verse counts. Both link to the length page for book comparisons. The calculator replaces the repeated static totals. All book counts remain in server-rendered tables.
+
+Final Search Console data for December 2–29, 2026 shows 2 clicks from 3,827 impressions at average position 8 for the length page. Google AI features accounted for 374 impressions and no clicks within that total. “How long is the Bible” earned 1 click from 466 impressions. “How many words is the Bible” had 138 impressions and “how many words are in the Bible” had 92. Neither earned a click. The latter also had 86 impressions at /words.
+
+Compare January 1–28 after data settles. Check word queries across all three URLs and guard the length and page queries. Check AI clicks separately. Pulse word_count_compare records the first change per calculator mount. Compare unique users with that goal to page visitors. Reading time starts with this release window, so compare successive full weeks. Changes to one page cannot isolate title effects from tool usage or seasonality.
+
+After changing the Bible source run node scripts/build-word-counts.mjs after the text and statistics builders. Test with node lib/wordCounts.selftest.mjs. The alternative count joins internal ASCII hyphens. The default separates them. Both exclude headings.
+
 ## Competitor check and reading time, December 30, 2026
 
 Ahrefs US top pages on December 28 returned 216 rows across OverviewBible, Bible Hub, King James Bible Online, BibleStudy.org, Bible Memory and Biblevise. The sample covers up to 40 pages per domain by estimated organic traffic. These are page and keyword estimates, not audited visits. Treg's DataForSEO Google Ads call checked 26 US English searches on December 30. The latest monthly bucket was November. Do not add close variants or average the two vendors. Search Console comparisons below use final web query and page pairs, October 1 through December 28, filtered to the candidate topics. The 350 returned pairs exclude anonymous queries.

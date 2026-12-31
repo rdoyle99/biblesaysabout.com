@@ -1,9 +1,10 @@
+import { COUNT_DATE } from "@/lib/wordCounts.mjs";
 import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible word counts: how many times each word appears in the full KJV and WEB text */
 
 import Link from "next/link";
 import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
-import { words, fmt, headline, METHOD, WORDS_DATE, SITE, bible } from "@/lib/bibleData";
+import { words, fmt, headline, METHOD, WORDS_DATE, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, BarRows, Section, MethodNote } from "@/components/DataBits";
 
@@ -31,7 +32,7 @@ export default function WordsIndex() {
       { name: "Home", url: SITE },
       { name: "Bible Word Counts", url: URL },
     ]),
-    generateDataArticleSchema({ headline: "How many times is a word in the Bible?", description: ANSWER, url: URL, datePublished: WORDS_DATE, dateModified: WORDS_DATE })
+    generateDataArticleSchema({ headline: "How many times is a word in the Bible?", description: ANSWER, url: URL, datePublished: WORDS_DATE, dateModified: COUNT_DATE })
   );
 
   return (
@@ -44,8 +45,11 @@ export default function WordsIndex() {
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-5 leading-tight text-balance">How many times is a word in the Bible?</h1>
             <div className="rounded-xl border bg-card p-5 md:p-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{ANSWER}</p>
+              <p className="mt-4">
+                Looking for the total? <Link href="/how-long-is-the-bible" className="text-primary underline underline-offset-4">Compare Bible word counts by book and translation</Link>.
+              </p>
               <p className="mt-4 text-sm text-muted-foreground">
-                The headline counts the exact word or phrase in the translation shown. For 666, we count the number written out in words. The KJV has {fmt(bible.kjv.words)} words in all. Each page shows the count by form, book and testament, the first and last
+                The headline counts the exact word or phrase in the translation shown. For 666, we count the number written out in words. Each page shows the count by form, book and testament, the first and last
                 mention, and where the two translations differ.
               </p>
             </div>

@@ -1,0 +1,266 @@
+{
+  "genesis": {
+    "kjv": 47,
+    "web": 53
+  },
+  "exodus": {
+    "kjv": 6,
+    "web": 54
+  },
+  "leviticus": {
+    "kjv": 0,
+    "web": 22
+  },
+  "numbers": {
+    "kjv": 35,
+    "web": 70
+  },
+  "deuteronomy": {
+    "kjv": 15,
+    "web": 10
+  },
+  "joshua": {
+    "kjv": 112,
+    "web": 32
+  },
+  "judges": {
+    "kjv": 44,
+    "web": 29
+  },
+  "ruth": {
+    "kjv": 0,
+    "web": 38
+  },
+  "1-samuel": {
+    "kjv": 37,
+    "web": 24
+  },
+  "2-samuel": {
+    "kjv": 48,
+    "web": 8
+  },
+  "1-kings": {
+    "kjv": 47,
+    "web": 19
+  },
+  "2-kings": {
+    "kjv": 47,
+    "web": 30
+  },
+  "1-chronicles": {
+    "kjv": 67,
+    "web": 74
+  },
+  "2-chronicles": {
+    "kjv": 32,
+    "web": 33
+  },
+  "ezra": {
+    "kjv": 11,
+    "web": 46
+  },
+  "nehemiah": {
+    "kjv": 15,
+    "web": 57
+  },
+  "esther": {
+    "kjv": 0,
+    "web": 5
+  },
+  "job": {
+    "kjv": 1,
+    "web": 3
+  },
+  "psalms": {
+    "kjv": 2,
+    "web": 8
+  },
+  "proverbs": {
+    "kjv": 0,
+    "web": 5
+  },
+  "ecclesiastes": {
+    "kjv": 0,
+    "web": 0
+  },
+  "song-of-solomon": {
+    "kjv": 3,
+    "web": 0
+  },
+  "isaiah": {
+    "kjv": 13,
+    "web": 8
+  },
+  "jeremiah": {
+    "kjv": 37,
+    "web": 13
+  },
+  "lamentations": {
+    "kjv": 0,
+    "web": 1
+  },
+  "ezekiel": {
+    "kjv": 11,
+    "web": 35
+  },
+  "daniel": {
+    "kjv": 15,
+    "web": 8
+  },
+  "hosea": {
+    "kjv": 9,
+    "web": 3
+  },
+  "joel": {
+    "kjv": 0,
+    "web": 0
+  },
+  "amos": {
+    "kjv": 3,
+    "web": 0
+  },
+  "obadiah": {
+    "kjv": 0,
+    "web": 0
+  },
+  "jonah": {
+    "kjv": 0,
+    "web": 0
+  },
+  "micah": {
+    "kjv": 2,
+    "web": 4
+  },
+  "nahum": {
+    "kjv": 0,
+    "web": 2
+  },
+  "habakkuk": {
+    "kjv": 0,
+    "web": 1
+  },
+  "zephaniah": {
+    "kjv": 0,
+    "web": 0
+  },
+  "haggai": {
+    "kjv": 0,
+    "web": 5
+  },
+  "zechariah": {
+    "kjv": 1,
+    "web": 1
+  },
+  "malachi": {
+    "kjv": 0,
+    "web": 0
+  },
+  "matthew": {
+    "kjv": 0,
+    "web": 7
+  },
+  "mark": {
+    "kjv": 0,
+    "web": 1
+  },
+  "luke": {
+    "kjv": 0,
+    "web": 15
+  },
+  "john": {
+    "kjv": 0,
+    "web": 6
+  },
+  "acts": {
+    "kjv": 1,
+    "web": 6
+  },
+  "romans": {
+    "kjv": 1,
+    "web": 4
+  },
+  "1-corinthians": {
+    "kjv": 0,
+    "web": 5
+  },
+  "2-corinthians": {
+    "kjv": 3,
+    "web": 0
+  },
+  "galatians": {
+    "kjv": 0,
+    "web": 2
+  },
+  "ephesians": {
+    "kjv": 1,
+    "web": 1
+  },
+  "philippians": {
+    "kjv": 0,
+    "web": 4
+  },
+  "colossians": {
+    "kjv": 0,
+    "web": 1
+  },
+  "1-thessalonians": {
+    "kjv": 1,
+    "web": 1
+  },
+  "2-thessalonians": {
+    "kjv": 0,
+    "web": 0
+  },
+  "1-timothy": {
+    "kjv": 0,
+    "web": 2
+  },
+  "2-timothy": {
+    "kjv": 0,
+    "web": 3
+  },
+  "titus": {
+    "kjv": 0,
+    "web": 4
+  },
+  "philemon": {
+    "kjv": 0,
+    "web": 0
+  },
+  "hebrews": {
+    "kjv": 0,
+    "web": 3
+  },
+  "james": {
+    "kjv": 0,
+    "web": 3
+  },
+  "1-peter": {
+    "kjv": 0,
+    "web": 4
+  },
+  "2-peter": {
+    "kjv": 1,
+    "web": 3
+  },
+  "1-john": {
+    "kjv": 0,
+    "web": 0
+  },
+  "2-john": {
+    "kjv": 0,
+    "web": 0
+  },
+  "3-john": {
+    "kjv": 0,
+    "web": 0
+  },
+  "jude": {
+    "kjv": 0,
+    "web": 0
+  },
+  "revelation": {
+    "kjv": 0,
+    "web": 18
+  }
+}
