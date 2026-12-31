@@ -486,7 +486,7 @@ export default function WallArtStudioModal() {
     }
   }, []);
 
-  // Listen for custom open events from VerseCard or WallArtStudioCard
+  // Listen for custom open events from VerseCard
   useEffect(() => {
     const handleOpen = (e) => {
       const d = e.detail || {};

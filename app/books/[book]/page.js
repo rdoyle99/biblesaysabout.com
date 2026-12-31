@@ -27,7 +27,6 @@ import authors from "@/lib/data/authors.json";
 import PsalmHeadings from "@/components/PsalmHeadings";
 import BookChapterExplorer from "@/components/BookChapterExplorer";
 import LessonPackSection from "@/components/LessonPackSection";
-import WallArtStudioCard from "@/components/WallArtStudioCard";
 import chapterWordsData from "@/lib/data/bible-chapter-words.json";
 
 const chapterWordsBySlug = Object.fromEntries(
@@ -176,7 +175,7 @@ export default async function BookPage({ params }) {
           </div>
         </section>
 
-        <LessonPackSection slug={b.slug} kind="book" returnPath={`/books/${b.slug}`} label={b.name} />
+        <LessonPackSection slug={b.slug} kind="book" returnPath={`/books/${b.slug}`} />
 
         {ps && (
           <Section id="psalm-headings" title="Who wrote the Psalms?"

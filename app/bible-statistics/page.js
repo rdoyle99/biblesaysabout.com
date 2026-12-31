@@ -5,7 +5,6 @@ import { OG_VIDEOS } from "@/lib/og-video";
  */
 
 import Link from "next/link";
-import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import StudySheetButton from "@/components/studio/StudySheetButton";
 import {
   statSections,
@@ -243,10 +242,6 @@ export default function BibleStatisticsPage() {
             </div>
           </div>
         </section>
-
-        <div className="max-w-4xl mx-auto px-4 pt-6">
-          <StorybookInviteCard slug="bible-statistics" returnPath="/bible-statistics" label="Bible Statistics" />
-        </div>
 
         {/* Charts */}
         <section className="py-10 md:py-14">

@@ -203,7 +203,7 @@ export default function ReadingPlanGenerator() {
               Printable 66-Book Study Binder ($9 PDF)
             </Link>
             <Link
-              href={`/create?story=${storyForScope}&occ=christmas&from=/bible-reading-plan`}
+              href={`/create?story=${storyForScope}&occ=sunday_school&from=/bible-reading-plan`}
               prefetch={false}
               rel="nofollow"
               onClick={() =>

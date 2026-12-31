@@ -13,7 +13,6 @@ import { formSummary, mentionAnswer, readerSnippet, sameWording } from "@/lib/wo
 import WordReader from "@/components/WordReader";
 import AmazonPicks from "@/components/AmazonPicks";
 import LessonPackSection from "@/components/LessonPackSection";
-import WallArtStudioCard from "@/components/WallArtStudioCard";
 import { getPageMeaning, meaningSentence, NAMES_DATE, NAMES_NOTE_SHORT, NAMES_SOURCE } from "@/lib/bibleNames";
 
 const LATE_FROM = "2026-10-24";

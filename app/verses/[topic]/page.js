@@ -19,7 +19,6 @@ import VerseCard from "@/components/VerseCard";
 import TranslationToggle from "@/components/TranslationToggle";
 import AmazonPicks from "@/components/AmazonPicks";
 import LessonPackSection from "@/components/LessonPackSection";
-import WallArtStudioCard from "@/components/WallArtStudioCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -252,15 +251,7 @@ export default async function TopicPage({ params }) {
             </div>
 
             {!topicData.sensitive ? (
-              <div className="my-8">
-                <LessonPackSection
-                  slug={topic}
-                  kind="topic"
-                  returnPath={`/verses/${topic}`}
-                  label={capitalizedTopic}
-                  className=""
-                />
-              </div>
+              <LessonPackSection slug={topic} kind="topic" returnPath={`/verses/${topic}`} className="my-8" />
             ) : null}
 
             {topicData.verses.length > 2 ? (

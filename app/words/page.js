@@ -5,7 +5,6 @@ import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible word counts: how many times each word appears in the full KJV and WEB text */
 
 import Link from "next/link";
-import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { words, fmt, headline, METHOD, WORDS_DATE, SITE } from "@/lib/bibleData";
 import { generateBreadcrumbSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, BarRows, Section, MethodNote } from "@/components/DataBits";
@@ -64,10 +63,6 @@ export default function WordsIndex() {
             </div>
           </div>
         </section>
-
-        <div className="max-w-4xl mx-auto px-4 pt-6">
-          <StorybookInviteCard slug="words" returnPath="/words" label="Words" />
-        </div>
 
         <Section id="dataset" title="Which words appear in the KJV but have no exact match in the WEB?">
           <p className="leading-relaxed">{finding} This compares English wording. Translators can express the same idea in other words.</p>

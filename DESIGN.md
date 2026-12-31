@@ -26,6 +26,8 @@ Quiet Editorial Scripture Reference: calm ivory paper surfaces, crisp 1px rules,
 - Zero eyebrows or small-caps kickers above headings.
 - Zero emoji icons in interactive chrome; use crisp `lucide-react` stroke icons.
 - Zero fabricated verses, counts, or testimonials; every verse and count comes directly from the public-domain KJV and WEB texts in `lib/`.
+- One movie offer per page, below all content, rendered by `GlobalStudioBanner`. Never add one inside a page, on a sensitive topic, or as a timed bar, exit popup, floating button or top ribbon. The header button and page tools may open the modal on a tap. `scripts/check-offers.mjs` fails the build otherwise.
+- No holiday gift copy on reference pages.
 - Zero outbound affiliate blocks (`AmazonPicks` disabled).
 - Zero "AI" marketing language in customer-facing studio, club, PDF, or email copy; zero invented dialogue for Jesus; 100% verbatim public-domain WEB and KJV Scripture quotations.
 

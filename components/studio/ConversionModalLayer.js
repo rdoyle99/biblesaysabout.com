@@ -34,11 +34,6 @@ import {
 
 export const CONVERSION_MODAL_EVENT = 'bsa-open-conversion-modal';
 
-const DISMISS_KEY = 'bsa_conv_modal_dismissed_v1';
-const CONVERTED_KEY = 'bsa_conv_modal_converted_v1';
-const SESSION_SHOWN_KEY = 'bsa_conv_bar_shown_session_v1';
-const DISMISS_TTL_MS = 3 * 24 * 60 * 60 * 1000; // 3 days
-
 const EXCLUDED_PREFIXES = [
   '/create',
   '/song',
@@ -87,7 +82,6 @@ function pageContextFor(pathname) {
       sheetHeading: 'Email Your Custom Reading Plan & Daily Scripture Songs',
       sheetSub:
         'Keep your reading schedule in your inbox plus two free word-for-word World English Bible songs you can play on walks.',
-      barPrompt: 'Want this reading plan emailed to you with free Scripture songs?',
       defaultMode: 'study',
       storyCtx,
       songCtx,
@@ -105,7 +99,6 @@ function pageContextFor(pathname) {
       sheetHeading: `Save the ${niceName} Sheet & Free Verbatim Scripture Songs`,
       sheetSub:
         'Get a clean bookmarkable copy of this page in your inbox plus Psalm 23 and Luke 2 sung word-for-word from Scripture.',
-      barPrompt: `Take ${niceName} with you or preview a free custom Bible song`,
       defaultMode: 'choose',
       storyCtx,
       songCtx,
@@ -118,7 +111,6 @@ function pageContextFor(pathname) {
     sheetHeading: 'Hear Scripture Sung Word-for-Word & Get Weekly Verses',
     sheetSub:
       'Listen to Psalm 23 and Luke 2 sung word-for-word from the World English Bible, plus our clean printable study guides.',
-    barPrompt: 'Turn this Scripture into a free 30-second song preview or study sheet',
     defaultMode: 'choose',
     storyCtx,
     songCtx,
@@ -134,10 +126,9 @@ export default function ConversionModalLayer() {
   );
 
   const pageCtx = pageContextFor(pathname);
-  const [barVisible, setBarVisible] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [mode, setMode] = useState('choose'); // 'choose' | 'kids' | 'study' | 'done'
-  const [triggerSource, setTriggerSource] = useState('engagement');
+  const [triggerSource, setTriggerSource] = useState('button');
 
   // Dynamic overrides passed by page-specific triggers (e.g., exact reading plan summary)
   const [customResourceLabel, setCustomResourceLabel] = useState('');
@@ -159,7 +150,6 @@ export default function ConversionModalLayer() {
   const [songPlaying, setSongPlaying] = useState(false);
   const audioRef = useRef(null);
   const shownLoggedRef = useRef(false);
-  const autoTriggeredRef = useRef(false);
 
   // Sync story & song occasion selection when navigating between pages
   useEffect(() => {
@@ -168,26 +158,8 @@ export default function ConversionModalLayer() {
     setSelectedSongOccId(nextCtx.songCtx.occasionId);
     setCustomResourceLabel('');
     setCustomPlanSummary('');
-    autoTriggeredRef.current = false;
     shownLoggedRef.current = false;
-    setBarVisible(false);
   }, [pathname]);
-
-  const isSuppressed = useCallback(() => {
-    try {
-      if (window.localStorage.getItem(CONVERTED_KEY)) return true;
-      const dismissedAt = Number(window.localStorage.getItem(DISMISS_KEY) || 0);
-      if (dismissedAt && Date.now() - dismissedAt < DISMISS_TTL_MS) return true;
-      if (window.sessionStorage.getItem(SESSION_SHOWN_KEY)) return true;
-    } catch {}
-    return false;
-  }, []);
-
-  const markDismissed = useCallback(() => {
-    try {
-      window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    } catch {}
-  }, []);
 
   const logModalShown = useCallback(
     (sourceLabel) => {
@@ -203,7 +175,7 @@ export default function ConversionModalLayer() {
     [pathname, selectedStoryId, pageCtx.kind]
   );
 
-  // Listen for explicit open events from top ribbon, reading plan tool, cheat-sheet buttons, etc.
+  // Listen for explicit open events from the header button, reading plan tool, cheat-sheet buttons, etc.
   useEffect(() => {
     if (excluded) return undefined;
     const onOpen = (ev) => {
@@ -221,77 +193,12 @@ export default function ConversionModalLayer() {
       setTriggerSource(nextTrigger);
       setMode(nextMode);
       setErrorMsg('');
-      setBarVisible(false);
       setModalOpen(true);
       logModalShown(nextTrigger);
     };
     window.addEventListener(CONVERSION_MODAL_EVENT, onOpen);
     return () => window.removeEventListener(CONVERSION_MODAL_EVENT, onOpen);
   }, [excluded, pathname, logModalShown]);
-
-  // Google-safe engagement triggers:
-  // 1) Compact bottom bar after 8s + light scroll (140px), capped ONCE per session so multi-page readers are never spammed
-  // 2) Desktop exit-intent after 10s on page
-  useEffect(() => {
-    if (excluded || isLikelyBotClient()) return undefined;
-    if (isSuppressed()) return undefined;
-
-    const mountedAt = Date.now();
-    let scrolledEnough = false;
-    let timeReady = false;
-
-    const tryShowBar = () => {
-      if (autoTriggeredRef.current || modalOpen || isSuppressed()) return;
-      if (scrolledEnough && timeReady) {
-        autoTriggeredRef.current = true;
-        try {
-          window.sessionStorage.setItem(SESSION_SHOWN_KEY, '1');
-        } catch {}
-        setBarVisible(true);
-        setTriggerSource('engagement_bar');
-        logModalShown('engagement_bar');
-      }
-    };
-
-    const timer = setTimeout(() => {
-      timeReady = true;
-      tryShowBar();
-    }, 8000);
-
-    const onScroll = () => {
-      const y = window.scrollY || 0;
-      const docH = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      if (y >= 140 || y / docH >= 0.18) {
-        scrolledEnough = true;
-        tryShowBar();
-      }
-    };
-
-    const onMouseLeave = (e) => {
-      if (autoTriggeredRef.current || modalOpen || isSuppressed()) return;
-      if (window.innerWidth < 768) return;
-      if (Date.now() - mountedAt < 10000) return;
-      if (e.clientY <= 6) {
-        autoTriggeredRef.current = true;
-        try {
-          window.sessionStorage.setItem(SESSION_SHOWN_KEY, '1');
-        } catch {}
-        setBarVisible(false);
-        setMode(pageCtx.defaultMode);
-        setTriggerSource('exit_intent');
-        setModalOpen(true);
-        logModalShown('exit_intent');
-      }
-    };
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    document.addEventListener('mouseleave', onMouseLeave);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('scroll', onScroll);
-      document.removeEventListener('mouseleave', onMouseLeave);
-    };
-  }, [excluded, modalOpen, isSuppressed, pageCtx.defaultMode, logModalShown]);
 
   // Close on Escape
   useEffect(() => {
@@ -317,20 +224,13 @@ export default function ConversionModalLayer() {
     }
   }
 
-  function handleDismissBar() {
-    setBarVisible(false);
-    markDismissed();
-  }
-
   function handleCloseModal() {
     stopAudio();
     setModalOpen(false);
-    if (mode !== 'done') markDismissed();
   }
 
   function handleStep1Pick(nextMode, sourceTag) {
     setErrorMsg('');
-    setBarVisible(false);
     setMode(nextMode);
     setModalOpen(true);
     trackStudioGoal('modal_interact', {
@@ -354,9 +254,6 @@ export default function ConversionModalLayer() {
       occasion: selectedSongOccId,
       meta: { hasTypedName: Boolean(trimmedName), trigger: triggerSource, productType: 'song' },
     });
-    try {
-      window.localStorage.setItem(CONVERTED_KEY, '1');
-    } catch {}
     stopAudio();
     setModalOpen(false);
     router.push(`/song?${p.toString()}`);
@@ -380,9 +277,6 @@ export default function ConversionModalLayer() {
       occasion: pageCtx.storyCtx.occasionId,
       meta: { hasTypedName: Boolean(trimmedName), trigger: triggerSource },
     });
-    try {
-      window.localStorage.setItem(CONVERTED_KEY, '1');
-    } catch {}
     stopAudio();
     setModalOpen(false);
     router.push(`/create?${p.toString()}`);
@@ -423,9 +317,6 @@ export default function ConversionModalLayer() {
         setEmailSuggestion(null);
       }
       setSavedEmail(d.email || targetEmail);
-      try {
-        window.localStorage.setItem(CONVERTED_KEY, '1');
-      } catch {}
       trackStudioGoal('modal_lead', {
         stepId: `modal_${pageCtx.kind}`,
         entryPage: pathname,
@@ -467,142 +358,7 @@ export default function ConversionModalLayer() {
         onEnded={() => setSongPlaying(false)}
       />
 
-      {/* 1. Compact Google-Safe Mobile/Desktop Engagement Bottom Sheet (Two-Step Micro-Commitment) */}
-      {barVisible && !modalOpen && (
-        <div
-          role="region"
-          aria-label="Quick Bible Keepsake & Study Options"
-          className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-4 sm:pb-4 pointer-events-none"
-        >
-          <div className="pointer-events-auto max-w-2xl mx-auto rounded-2xl border-2 border-[#16213E]/20 bg-[#FAF6F0] text-[#16213E] shadow-2xl p-3.5 sm:p-4">
-            <div className="flex items-start justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="w-7 h-7 rounded-lg bg-[#16213E] text-[#E9C46A] flex items-center justify-center shrink-0">
-                  <Sparkles className="w-4 h-4" />
-                </span>
-                <p className="text-xs sm:text-sm font-bold text-[#16213E] leading-snug">
-                  {pageCtx.barPrompt}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleDismissBar}
-                aria-label="Close bar"
-                className="rounded-lg p-1 text-[#5E667A] hover:text-[#16213E] hover:bg-[#E4DDD0]/60 touch-manipulation shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  toggleSampleSong();
-                  if (!songPlaying) {
-                    trackStudioGoal('modal_interact', {
-                      stepId: 'bar_live_audio_play',
-                      entryPage: pathname,
-                      storySlug: selectedStoryId,
-                    });
-                  }
-                }}
-                className="flex items-center justify-between gap-2 rounded-xl bg-[#14533C] hover:bg-[#10422F] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  {songPlaying ? (
-                    <Square className="w-4 h-4 fill-current text-[#E9C46A] shrink-0" />
-                  ) : (
-                    <Volume2 className="w-4 h-4 text-[#E9C46A] shrink-0" />
-                  )}
-                  <span className="min-w-0">
-                    <span className="block text-xs font-bold leading-tight">
-                      {songPlaying ? 'Playing Psalm 23 (Tap to Pause)' : 'Hear Psalm 23 Sung Word-for-Word'}
-                    </span>
-                    <span className="block text-[11px] text-[#E9C46A] truncate">
-                      1-tap live audio · Full library $1 for 7 days
-                    </span>
-                  </span>
-                </span>
-                <ChevronRight className="w-4 h-4 text-[#E9C46A] shrink-0" />
-              </button>
-
-              {pageCtx.kind === 'study_sheet' || pageCtx.kind === 'reading_plan' ? (
-                <Link
-                  href={`/study?from=${encodeURIComponent(pathname)}`}
-                  prefetch={false}
-                  rel="nofollow"
-                  onClick={() => {
-                    trackStudioGoal('modal_interact', {
-                      stepId: 'bar_study_quiz',
-                      entryPage: pathname,
-                    });
-                    setBarVisible(false);
-                  }}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <BookOpen className="w-4 h-4 text-[#E9C46A] shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-bold leading-tight">
-                        30-Second Bible Plan Quiz
-                      </span>
-                      <span className="block text-[11px] text-[#E9C46A] truncate">
-                        Custom schedule + 66-book binder ($9)
-                      </span>
-                    </span>
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-[#E9C46A] shrink-0" />
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => handleStep1Pick('song', 'bar')}
-                  className="flex items-center justify-between gap-2 rounded-xl bg-[#16213E] hover:bg-[#22325C] text-white px-3.5 py-2.5 text-left transition-colors touch-manipulation"
-                >
-                  <span className="flex items-center gap-2 min-w-0">
-                    <Music className="w-4 h-4 text-[#E9C46A] shrink-0" />
-                    <span className="min-w-0">
-                      <span className="block text-xs font-bold leading-tight">
-                        Hear a Loved One&apos;s Name Sung
-                      </span>
-                      <span className="block text-[11px] text-[#E9C46A] truncate">
-                        Free 30-second custom Bible song preview
-                      </span>
-                    </span>
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-[#E9C46A] shrink-0" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* 2. Persistent Subtle Floating Teaser Pill (non-blocking, always reachable after reading) */}
-      {!barVisible && !modalOpen && (
-        <button
-          type="button"
-          onClick={() => {
-            setMode(pageCtx.defaultMode);
-            setTriggerSource('teaser_pill');
-            setModalOpen(true);
-            logModalShown('teaser_pill');
-            trackStudioGoal('modal_interact', {
-              stepId: 'teaser_pill_open',
-              entryPage: pathname,
-              storySlug: selectedStoryId,
-            });
-          }}
-          className="fixed right-3 bottom-3 sm:right-5 sm:bottom-5 z-30 inline-flex items-center gap-2 rounded-full bg-[#16213E] hover:bg-[#22325C] text-white border border-[#E9C46A]/50 px-3.5 py-2.5 text-xs font-bold shadow-lg transition-transform hover:scale-[1.02] touch-manipulation"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-[#E9C46A] shrink-0" />
-          <span className="hidden sm:inline">Free 3D Poster &amp; Verse Songs</span>
-          <span className="sm:hidden">Free Poster &amp; Songs</span>
-        </button>
-      )}
-
-      {/* 3. Focused Two-Step Conversion Modal */}
+      {/* Opens only when a reader taps a button that dispatches CONVERSION_MODAL_EVENT */}
       {modalOpen && (
         <div
           role="dialog"

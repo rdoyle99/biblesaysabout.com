@@ -18,8 +18,9 @@ const EXCLUDED_PREFIXES = [
   '/about',
 ];
 
-export default function GlobalStudioBanner() {
+export default function GlobalStudioBanner({ hiddenPaths = [] }) {
   const pathname = usePathname() || '/';
+  if (hiddenPaths.includes(pathname)) return null;
   if (EXCLUDED_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     return null;
   }
@@ -31,7 +32,6 @@ export default function GlobalStudioBanner() {
         slug={slug}
         returnPath={pathname}
         label={slug.split('/').pop()?.replace(/-/g, ' ') || 'Scripture'}
-        compact
       />
     </section>
   );

@@ -5,7 +5,6 @@ import WordCountCalculator from "@/components/WordCountCalculator";
 import reductions from "@/lib/data/hyphen-counts.json";
 import { COUNT_DATE, countRange } from "@/lib/wordCounts.mjs";
 import Link from "next/link";
-import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 import { books, otBooks, ntBooks, bible, totals, fmt, readingTime, METHOD, SITE } from "@/lib/bibleData";
 import { HOW_LONG as H, LIST_DATE } from "@/lib/bookLists";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
@@ -84,10 +83,6 @@ export default function HowLongIsTheBible() {
             <WordCountCalculator books={comparison} otCount={otBooks.length} pageSize={H.PAGE} speed={H.SILENT} />
           </div>
         </section>
-
-        <div className="max-w-4xl mx-auto px-4 pt-6">
-          <StorybookInviteCard slug="how-long-is-the-bible" returnPath="/how-long-is-the-bible" label="How Long Is The Bible" />
-        </div>
 
         <Section id="words" title="How many words are in the Old and New Testaments?" intro={`The Old Testament has ${fmt(sum(otBooks))} words in the KJV and ${fmt(sum(otBooks, "web"))} in the WEB. The New Testament has ${fmt(sum(ntBooks))} in the KJV and ${fmt(sum(ntBooks, "web"))} in the WEB.`}>
           <div className="overflow-x-auto rounded-xl border bg-card">

@@ -48,7 +48,7 @@ export default function HeaderClient({ topics: topicList }) {
     slug: pathname.replace(/^\/+/, ""),
     returnPath: pathname,
   });
-  const preferSongInRibbon = /^\/(verses|books|names-of-god)\//.test(pathname);
+  const preferSong = /^\/(verses|books|names-of-god)\//.test(pathname);
   const [isOpen, setIsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -229,10 +229,10 @@ export default function HeaderClient({ topics: topicList }) {
                   stepId: "mobile_header_pill",
                   entryPage: pathname,
                   storySlug: navCtx.storyId,
-                  occasion: preferSongInRibbon ? songNavCtx.occasionId : navCtx.occasionId,
+                  occasion: preferSong ? songNavCtx.occasionId : navCtx.occasionId,
                 });
                 openConversionModal({
-                  mode: preferSongInRibbon ? "song" : "choose",
+                  mode: preferSong ? "song" : "choose",
                   storyId: navCtx.storyId,
                   occasionId: songNavCtx.occasionId,
                   trigger: "mobile_header_pill",
@@ -241,7 +241,7 @@ export default function HeaderClient({ topics: topicList }) {
               className="md:hidden inline-flex items-center gap-1 rounded-full bg-[#16213E] text-white text-xs font-bold px-3 py-1.5 shadow-sm whitespace-nowrap touch-manipulation"
             >
               <Sparkles className="w-3 h-3 text-[#E9C46A]" />
-              <span>{preferSongInRibbon ? "Custom Song" : "Free Preview"}</span>
+              <span>{preferSong ? "Custom Song" : "Free Preview"}</span>
             </button>
           )}
 
@@ -488,48 +488,6 @@ export default function HeaderClient({ topics: topicList }) {
         </Command>
       </CommandDialog>
     </header>
-    {!hideStudioBar && (
-      <div className="bg-[#16213E] text-[#FAF6F0] border-b border-[#2B3A55]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs sm:text-sm text-center">
-          <img
-            src="/samples/story-nativity.jpg"
-            alt=""
-            className="hidden sm:inline-block w-6 h-6 rounded-md object-cover border border-[#E9C46A]/60 shrink-0"
-          />
-          <span className="font-medium leading-snug">
-            {preferSongInRibbon ? (
-              <>
-                <strong className="text-[#E9C46A]">Custom Bible Song:</strong> Turn this Scripture into a personalized sung prayer for someone you love (free 30-second preview).
-              </>
-            ) : (
-              <>
-                <strong className="text-[#E9C46A]">Personal Faith Keepsake:</strong> Hear a loved one&apos;s name in a custom Bible song (free 30s preview) or 3D kids Bible movie.
-              </>
-            )}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              trackStudioGoal("cta_click", {
-                stepId: preferSongInRibbon ? "top_ribbon_song" : "top_ribbon",
-                entryPage: pathname,
-                storySlug: navCtx.storyId,
-                occasion: preferSongInRibbon ? songNavCtx.occasionId : navCtx.occasionId,
-              });
-              openConversionModal({
-                mode: preferSongInRibbon ? "song" : "choose",
-                storyId: navCtx.storyId,
-                occasionId: songNavCtx.occasionId,
-                trigger: "top_ribbon",
-              });
-            }}
-            className="inline-flex items-center gap-1 rounded-full bg-[#E9C46A] hover:bg-[#F3D382] text-[#16213E] font-bold text-xs px-3 py-1 transition-colors whitespace-nowrap touch-manipulation"
-          >
-            {preferSongInRibbon ? "Hear Free 30s Song Preview" : "Preview Free Song or Poster"}
-          </button>
-        </div>
-      </div>
-    )}
     </>
   );
 }

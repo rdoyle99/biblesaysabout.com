@@ -2,17 +2,15 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import StorybookInviteCard from '@/components/studio/StorybookInviteCard';
 import { findLessonReceipt } from '@/lib/clientReceipts';
 
 const LessonPackCard = dynamic(() => import('@/components/LessonPackCard'), { ssr: false });
 
-export default function LessonOrStudioSlot({
+export default function LessonReceiptSlot({
   preview,
   slug = '',
   returnPath = '',
-  label = '',
-  receiptOnly = false,
+  className = '',
 }) {
   const [hasLegacyReceipt, setHasLegacyReceipt] = useState(false);
 
@@ -28,22 +26,10 @@ export default function LessonOrStudioSlot({
     } catch {}
   }, [preview?.slug, slug]);
 
-  if (hasLegacyReceipt && preview) {
-    return <LessonPackCard preview={preview} returnPath={returnPath} />;
-  }
-
-  if (receiptOnly) return null;
-
+  if (!hasLegacyReceipt || !preview) return null;
   return (
-    <StorybookInviteCard
-      slug={slug || preview?.slug || ''}
-      returnPath={returnPath}
-      label={label || preview?.shortLabel || slug || 'this page'}
-      verses={
-        preview?.sampleReferences?.length
-          ? [{ reference: preview.sampleReferences[0] }]
-          : []
-      }
-    />
+    <section className={className}>
+      <LessonPackCard preview={preview} returnPath={returnPath} />
+    </section>
   );
 }

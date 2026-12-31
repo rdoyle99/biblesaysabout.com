@@ -9,7 +9,6 @@ import { getWord, fmt, readingTime, READING_WPM, METHOD, SITE } from "@/lib/bibl
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, BarRows, Section, FaqSection, MethodNote } from "@/components/DataBits";
 import LessonPackSection from "@/components/LessonPackSection";
-import StorybookInviteCard from "@/components/studio/StorybookInviteCard";
 
 const URL = `${SITE}/major-and-minor-prophets`;
 const rows = DATA.rows;
@@ -107,16 +106,7 @@ export default function MajorAndMinorProphets() {
           </div>
         </section>
 
-        <div className="max-w-4xl mx-auto px-4 pt-6">
-          <StorybookInviteCard
-            verses={[{ reference: "Daniel 6:22" }]}
-            slug="major-and-minor-prophets"
-            returnPath="/major-and-minor-prophets"
-            label="Major and Minor Prophets"
-          />
-        </div>
-
-        <LessonPackSection slug="major-and-minor-prophets" kind="reference" returnPath="/major-and-minor-prophets" receiptOnly />
+        <LessonPackSection slug="major-and-minor-prophets" kind="reference" returnPath="/major-and-minor-prophets" />
 
         <Section id="major" title={`The ${major.length} major prophets`} intro={`Books 23 to 27 of the Old Testament: ${T.major.chapters} chapters and ${fmt(T.major.verses)} verses. ${L.name} is the longest book in the Bible by words in both translations, ${fmt(L.wordsKjv - L.next.wordsKjv)} King James words ahead of ${L.next.name}.`}>
           {table(major, "Major prophet")}

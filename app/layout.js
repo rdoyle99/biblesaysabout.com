@@ -12,7 +12,7 @@ import GlobalStudioBanner from "@/components/studio/GlobalStudioBanner";
 import ConversionModalLayer from "@/components/studio/ConversionModalLayer";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { getAllTopics, getTotalVerseCount } from "@/lib/verses";
+import { getAllTopics, getVersesByTopic, getTotalVerseCount } from "@/lib/verses";
 import { generateOrganizationSchema, ORG_ID, SITE_URL } from "@/lib/schema";
 
 const geistSans = Geist({
@@ -26,6 +26,10 @@ const geistMono = Geist_Mono({
 });
 
 const topicCount = getAllTopics().length;
+// No movie offer on sensitive topics (grief, abuse and similar)
+const sensitivePaths = getAllTopics()
+  .filter((slug) => getVersesByTopic(slug)?.sensitive)
+  .map((slug) => `/verses/${slug}`);
 const verseCount = getTotalVerseCount().toLocaleString("en-US");
 
 export const metadata = {
@@ -130,7 +134,7 @@ export default function RootLayout({ children }) {
           <main className="flex-1">
             {children}
           </main>
-          <GlobalStudioBanner />
+          <GlobalStudioBanner hiddenPaths={sensitivePaths} />
           <ConversionModalLayer />
           <Footer />
           <Toaster position="bottom-right" richColors />
