@@ -64,6 +64,7 @@ const nextConfig = {
   // Redirects for old URLs or common misspellings
   async redirects() {
     return [
+      { source: "/fear-not-365-times", destination: "/words/fear-not", permanent: true },
       {
         source: "/studio",
         destination: "/create",

@@ -1,3 +1,5 @@
+import WordDatasetActions from "@/components/WordDatasetActions";
+import { file, guide, contrast } from "@/lib/wordDataset.mjs";
 import { COUNT_DATE } from "@/lib/wordCounts.mjs";
 import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible word counts: how many times each word appears in the full KJV and WEB text */
@@ -9,6 +11,8 @@ import { generateBreadcrumbSchema, generateDataArticleSchema, combineSchemas } f
 import { JsonLd, Breadcrumbs, BarRows, Section, MethodNote } from "@/components/DataBits";
 
 const URL = `${SITE}/words`;
+const { comparable, onlyKjv } = contrast(words);
+const finding = `Of the ${comparable.length} entries in our list with the same search wording in both translations, ${onlyKjv.length} have at least one exact match in the King James Version and none in the World English Bible.`;
 const TITLE = `How Many Times Is a Word in the Bible? Counts for ${Math.floor(words.length / 50) * 50}+ Words`;
 const get = (slug) => words.find((w) => w.slug === slug);
 const love = get("love");
@@ -32,7 +36,11 @@ export default function WordsIndex() {
       { name: "Home", url: SITE },
       { name: "Bible Word Counts", url: URL },
     ]),
-    generateDataArticleSchema({ headline: "How many times is a word in the Bible?", description: ANSWER, url: URL, datePublished: WORDS_DATE, dateModified: COUNT_DATE })
+    generateDataArticleSchema({ headline: "How many times is a word in the Bible?", description: ANSWER, url: URL, datePublished: WORDS_DATE, dateModified: COUNT_DATE }),
+    { "@type": "Dataset", name: "Bible word counts in the KJV and World English Bible",
+      description: ANSWER, url: URL + "#dataset", dateModified: WORDS_DATE,
+      license: "https://creativecommons.org/licenses/by/4.0/",
+      distribution: { "@type": "DataDownload", encodingFormat: "text/csv", contentUrl: SITE + file } }
   );
 
   return (
@@ -52,6 +60,7 @@ export default function WordsIndex() {
                 The headline counts the exact word or phrase in the translation shown. For 666, we count the number written out in words. Each page shows the count by form, book and testament, the first and last
                 mention, and where the two translations differ.
               </p>
+              <a href="#dataset" className="inline-block mt-4 underline text-primary">See which words differ and download all {words.length} counts</a>
             </div>
           </div>
         </section>
@@ -59,6 +68,22 @@ export default function WordsIndex() {
         <div className="max-w-4xl mx-auto px-4 pt-6">
           <StorybookInviteCard slug="words" returnPath="/words" label="Words" />
         </div>
+
+        <Section id="dataset" title="Which words appear in the KJV but have no exact match in the WEB?">
+          <p className="leading-relaxed">{finding} This compares English wording. Translators can express the same idea in other words.</p>
+          <ul className="my-5 grid gap-x-8 sm:grid-cols-2">
+            {onlyKjv.map(w => (
+              <li key={w.slug} className="flex justify-between border-b py-2">
+                <Link className="underline text-primary" href={`/words/${w.slug}`}>{w.word}</Link>
+                <span className="tabular-nums">{fmt(w.kjv.exact)} KJV · 0 WEB</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm leading-relaxed">We left out {words.length - comparable.length} entries where the search terms differ, including “fear not” and “don’t be afraid.” We count whole words without regard to case. Related forms appear separately in the download.</p>
+          <WordDatasetActions file={file} guide={guide} count={words.length}
+            citation={`${finding} The same idea may appear in other words. Source: Bible Says About, ${URL}#dataset (CC BY 4.0).`} />
+          <p className="mt-4 text-sm text-muted-foreground break-words">Source for reuse under <a className="underline" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Bible Says About, “Bible word counts in the KJV and World English Bible,” <a className="underline" href="#dataset">{URL}#dataset</a></p>
+        </Section>
 
         <Section title="The most frequent words on our list" intro="Every form counted (for example love, loved, loveth), King James Version.">
           <BarRows rows={top.map((w) => ({ label: w.word, value: w.kjv.total, href: `/words/${w.slug}` }))} />

@@ -245,3 +245,7 @@ Re-check Google + ChatGPT + Perplexity. Log first citation date in progress log.
 
 - 2026-08-12: SEO.md created; Ahrefs seed research; expand-topic pipeline; batch 2 shipped (+20 topics → 73 total / 1,882 verses); category hubs; answer-first stats on topic pages; build green (91 routes).
 - 2026-08-12 (pm): Batch 3 (+20) → **93 topics / 3,004 verses**. Thickened all thin pages (0 under 20 verses). Full retitle to `Bible Verses About X`. Sitemap auto-includes all topics + 6 category hubs.
+
+## Word dataset reuse, December 31, 2026
+
+The former 253-row download now builds from the same entries as /words. Keep the first 17 columns stable. Exact terms can differ by translation. Only compare identical search terms in /words#dataset. Run node lib/wordDataset.selftest.mjs after changes. Check unique visitors who trigger word_finding_copy and word_dataset_download on /words alongside new referring pages and search clicks. A download click measures intent. Only a published citation proves reuse.
