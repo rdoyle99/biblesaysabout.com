@@ -8,8 +8,11 @@ export default function robots() {
   // Retrieval bots need allow for AI citations; disallow parameterized studio/order URLs so crawlers never pollute funnel stats
   const disallowPaths = ["/api/", "/private/", "/admin/", "/order", "/thanks", "/watch/", "/create?", "/song?", "/study?"];
   // Let search engines read noindex on public verse links. Other studio queries stay blocked.
+  const verseLink = "/create?story=*&verse=*&from=";
+  // Keep links with a fourth parameter blocked, wherever it appears.
+  disallowPaths.push(verseLink + "*&", "/create?story=*&*&verse=*&from=", "/create?story=*&verse=*&*&from=");
   const allowAll = {
-    allow: ["/", "/create?story=*&verse=*&from="],
+    allow: ["/", verseLink],
     disallow: disallowPaths,
   };
 
