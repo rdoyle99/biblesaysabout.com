@@ -1,13 +1,15 @@
 import StudioFunnel from '@/components/studio/StudioFunnel';
 
-export const metadata = {
-  title: 'Personalized 3D Kids Bible Movie & Blessing Song Studio',
-  description:
-    'Put your child or grandchild inside a faithful 3D animated Bible storybook film and custom vocal blessing song. Free 3D character portrait and movie poster preview in 25 seconds.',
-  alternates: {
-    canonical: 'https://www.biblesaysabout.com/create',
-  },
-};
+import { studioMetadata } from '@/lib/studioIndex.mjs';
+
+export async function generateMetadata({ searchParams }) {
+  return {
+    ...studioMetadata(await searchParams),
+    title: 'Personalized 3D Kids Bible Movie & Blessing Song Studio',
+    description:
+      'Put your child or grandchild inside a faithful 3D animated Bible storybook film and custom vocal blessing song. Free 3D character portrait and movie poster preview in 25 seconds.',
+  };
+}
 
 export default async function CreateStudioPage({ searchParams }) {
   const sp = (await searchParams) || {};

@@ -7,21 +7,22 @@ export default function robots() {
 
   // Retrieval bots need allow for AI citations; disallow parameterized studio/order URLs so crawlers never pollute funnel stats
   const disallowPaths = ["/api/", "/private/", "/admin/", "/order", "/thanks", "/watch/", "/create?", "/song?", "/study?"];
+  // Let search engines read noindex on public verse links. Other studio queries stay blocked.
   const allowAll = {
-    allow: "/",
+    allow: ["/", "/create?story=*&verse=*&from="],
     disallow: disallowPaths,
   };
 
   return {
     rules: [
       { userAgent: "*", ...allowAll },
-      { userAgent: "Googlebot", allow: "/", disallow: disallowPaths },
-      { userAgent: "Bingbot", allow: "/", disallow: disallowPaths },
-      { userAgent: "OAI-SearchBot", allow: "/", disallow: disallowPaths },
-      { userAgent: "ChatGPT-User", allow: "/", disallow: disallowPaths },
-      { userAgent: "PerplexityBot", allow: "/", disallow: disallowPaths },
-      { userAgent: "ClaudeBot", allow: "/", disallow: disallowPaths },
-      { userAgent: "Applebot-Extended", allow: "/", disallow: disallowPaths },
+      { userAgent: "Googlebot", ...allowAll },
+      { userAgent: "Bingbot", ...allowAll },
+      { userAgent: "OAI-SearchBot", ...allowAll },
+      { userAgent: "ChatGPT-User", ...allowAll },
+      { userAgent: "PerplexityBot", ...allowAll },
+      { userAgent: "ClaudeBot", ...allowAll },
+      { userAgent: "Applebot-Extended", ...allowAll },
     ],
     sitemap: `${baseUrl}/sitemap.xml`,
     host: baseUrl,
