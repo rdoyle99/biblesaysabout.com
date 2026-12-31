@@ -5,6 +5,7 @@ import { OG_VIDEOS } from "@/lib/og-video";
 
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import ReadingTime from "@/components/ReadingTime";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import GlobalStudioBanner from "@/components/studio/GlobalStudioBanner";
@@ -125,6 +126,7 @@ export default function RootLayout({ children }) {
       >
         <TooltipProvider delayDuration={300}>
           <Header />
+          <ReadingTime />
           <main className="flex-1">
             {children}
           </main>

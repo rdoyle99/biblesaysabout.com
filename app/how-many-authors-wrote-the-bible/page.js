@@ -156,6 +156,7 @@ export default function HowManyAuthors() {
         </Section>
 
         <Section id="psalms" title="Who wrote the Psalms?" intro={`${PS.titled} of the 150 psalms have a title in the KJV, and ${PS.withName} of those titles name a person.`} muted>
+          <Link href="/books/psalms#psalm-headings" className="inline-block mb-5 underline underline-offset-4">Check any Psalm’s heading or see all the Psalms linked to David.</Link>
           <BarRows rows={PS.byName.map((p) => ({ label: p.who, value: p.psalms }))} labelWidth="w-44" />
           <p className="mt-4 text-sm text-muted-foreground leading-relaxed">
             Psalm 88 names both the sons of Korah and Heman the Ezrahite, so the rows add to one more than {PS.withName}. Psalms 72 and 127 read "for Solomon" in the KJV, so a title that names someone is not always a claim about who wrote the psalm.

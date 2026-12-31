@@ -196,7 +196,7 @@ const out = {
   namedPeople,
   traditionNames,
   extraFromText,
-  psalms: { titled: psalmsTitled, withName: psalmsWithName.size, untitledOrUnnamed: 150 - psalmsWithName.size, byName: psalmsNamed },
+  psalms: { headings: psTitles, titled: psalmsTitled, withName: psalmsWithName.size, untitledOrUnnamed: 150 - psalmsWithName.size, byName: psalmsNamed },
   kjvTitleAttributions: titleNames.map((b) => ({ book: b.name, kjvTitle: b.kjvTitle })),
   byAuthor,
   paulVsLuke: { paul: groups.Paul.words, luke: groups.Luke.words, paulNtShare: ntShare("Paul"), lukeNtShare: ntShare("Luke"), paulBooks: groups.Paul.books.length, lukeBooks: groups.Luke.books.length },

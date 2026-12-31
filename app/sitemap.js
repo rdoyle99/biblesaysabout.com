@@ -91,7 +91,7 @@ export default function sitemap() {
 
   const bookPages = books.map((b) => ({
     url: `${baseUrl}/books/${b.slug}`,
-    lastModified: DATA_DATE,
+    lastModified: b.slug === "psalms" ? READER_DATE : DATA_DATE,
     priority: 0.7,
   }));
 

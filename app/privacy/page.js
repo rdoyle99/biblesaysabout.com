@@ -14,7 +14,7 @@ export default function PrivacyPolicy() {
         
         <div className="prose prose-slate max-w-none">
           <p className="text-lg text-slate-600 mb-6">
-            Last updated: August 14, 2026
+            Last updated: December 30, 2026
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-8 mb-4">1. Information We Collect</h2>
@@ -29,7 +29,7 @@ export default function PrivacyPolicy() {
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-8 mb-4">3. Analytics</h2>
           <p className="text-slate-700 mb-4">
-            We use Simple Analytics to track website usage. Simple Analytics is a privacy-friendly analytics service that doesn't use cookies or collect personal information.
+            We use Simple Analytics, Pulse and UserProof to understand which pages people visit and where they have trouble. Pulse uses a visitor identifier stored in a cookie. On reading pages, we send Pulse the page path and estimated active seconds. The timer pauses when you leave the tab or window or after 30 seconds without activity. It does not send what you type or where you tap.
           </p>
 
           <h2 className="text-2xl font-semibold text-slate-900 mt-8 mb-4">4. Data Security</h2>

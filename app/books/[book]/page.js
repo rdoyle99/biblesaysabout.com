@@ -15,6 +15,7 @@ import {
   totals,
   METHOD,
   DATA_DATE,
+  READER_DATE,
   READING_WPM,
   SITE,
 } from "@/lib/bibleData";
@@ -22,6 +23,8 @@ import { getVersesByTopic } from "@/lib/verses";
 import { generateBreadcrumbSchema, generateFAQSchema, generateDataArticleSchema, combineSchemas } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, StatTiles, VerseQuote, FaqSection, Section, MethodNote } from "@/components/DataBits";
 import AmazonPicks from "@/components/AmazonPicks";
+import authors from "@/lib/data/authors.json";
+import PsalmHeadings from "@/components/PsalmHeadings";
 import BookChapterExplorer from "@/components/BookChapterExplorer";
 import LessonPackSection from "@/components/LessonPackSection";
 import WallArtStudioCard from "@/components/WallArtStudioCard";
@@ -94,7 +97,12 @@ export default async function BookPage({ params }) {
     .map((t) => ({ ...t, title: getVersesByTopic(t.slug)?.title?.replace(/ \(\d+\+? Verses\)$/, "") }))
     .filter((t) => t.title);
 
+  const ps = b.slug === "psalms" ? authors.psalms : null;
   const faqs = [
+    ...(ps ? [{
+      q: "How many Psalms did David write?",
+      a: `The King James Version links ${ps.byName.find(g => g.who === "David").psalms} Psalms to David in their headings. The headings alone cannot tell us how many he personally wrote. Psalm 23 says “${ps.headings[23]}” Psalms 91 and 119 have no heading in this edition.`,
+    }] : []),
     {
       q: b.chapters === 1 ? `How many chapters are in ${b.name}?` : `How many chapters are in the book of ${b.name}?`,
       a: `${b.name} has ${b.chapters} ${chapterWord(b.chapters)}. ${chapterLine}`,
@@ -128,7 +136,7 @@ export default async function BookPage({ params }) {
       description: answer,
       url,
       datePublished: DATA_DATE,
-      dateModified: DATA_DATE,
+      dateModified: ps ? READER_DATE : DATA_DATE,
     }),
     generateFAQSchema(faqs)
   );
@@ -155,6 +163,7 @@ export default async function BookPage({ params }) {
             </h1>
             <div className="rounded-xl border bg-card p-5 md:p-6 mb-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{answer}</p>
+              {ps && <a href="#psalm-headings" className="inline-block mt-4 text-primary underline underline-offset-4">Who wrote the Psalms? Look up any Psalm by number.</a>}
             </div>
             <StatTiles
               stats={[
@@ -168,6 +177,19 @@ export default async function BookPage({ params }) {
         </section>
 
         <LessonPackSection slug={b.slug} kind="book" returnPath={`/books/${b.slug}`} label={b.name} />
+
+        {ps && (
+          <Section id="psalm-headings" title="Who wrote the Psalms?"
+            intro={`The Psalms have several authors. In the King James Version, ${ps.byName.find(g => g.who === "David").psalms} headings link a Psalm to David. Others mention Asaph, the sons of Korah, Solomon, Moses, Heman or Ethan. A heading can be a dedication. Psalm 72 says “${ps.headings[72]}”`}>
+            <PsalmHeadings data={ps} total={b.chapters} />
+            <p className="mt-4 text-sm text-muted-foreground">
+              We checked the text before verse 1 in each of the {b.chapters} Psalms in the 1769 KJV.
+              {" "}{ps.titled} have headings. Of those, {ps.withName} mention at least one of the seven names or groups above.
+              We excluded alphabet markers such as Aleph in Psalm 119.{" "}
+              <Link className="underline" href="/how-many-authors-wrote-the-bible#psalms">See how the counts compare.</Link>
+            </p>
+          </Section>
+        )}
 
         <Section
           id="chapters"

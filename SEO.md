@@ -3,6 +3,29 @@
 **Domain:** https://www.biblesaysabout.com · **DR:** 0.6 (2026-08-12) · **Plan:** Lite Ahrefs  
 **Pattern:** pSEO topic pages = `bible verses about {topic}` + `what does the bible say about {topic}`
 
+## Competitor check and reading time, December 30, 2026
+
+Ahrefs US top pages on December 28 returned 216 rows across OverviewBible, Bible Hub, King James Bible Online, BibleStudy.org, Bible Memory and Biblevise. The sample covers up to 40 pages per domain by estimated organic traffic. These are page and keyword estimates, not audited visits. Treg's DataForSEO Google Ads call checked 26 US English searches on December 30. The latest monthly bucket was November. Do not add close variants or average the two vendors. Search Console comparisons below use final web query and page pairs, October 1 through December 28, filtered to the candidate topics. The 350 returned pairs exclude anonymous queries.
+
+| US query | Google Ads searches per month | Decision |
+| --- | ---: | --- |
+| who wrote psalms | 22,200 | Improve /books/psalms. Ahrefs separately estimates 5,600 searches and 823 monthly visits across queries to [OverviewBible's list](https://overviewbible.com/who-wrote-psalms-besides-david/). Our two David authorship queries had four impressions total at positions 49 and 53. Present the actual heading for any number and distinguish a dedication from an author credit. |
+| how many psalms did david write | 1,300 | Same page. Show all 73 numbers from the KJV headings. Include Psalm 88 in both relevant lists. |
+| who wrote psalm 119 | 4,400 | Same lookup. Alphabet markers are not credits. No speculative individual pages for 119 or 91. |
+| how many words are in the bible | 9,900 | Next existing page to test. /how-long-is-the-bible had 127 impressions at 9.5 with no clicks. /words had 183 at 21.4 with none. Compare [OverviewBible's book counts](https://overviewbible.com/word-counts-books-of-bible/). Link the word index to the existing length comparison before considering another URL. |
+| chronological bible reading plan | 8,100 | Defer. [Biblevise](https://biblevise.com/wp-content/uploads/Chronological-Bible-Reading-Plan-Biblevise.pdf) has a downloadable plan. Our generator balances chapter length. A defensible historical order needs a sourced timeline. |
+| bible concordance | 6,600 | Defer a standalone search page. [NTIB](https://ntib.org/search.html) already covers KJV and WEB. Our three surfaced impressions involved Strong's numbers, which our English corpus cannot answer. A future test should compare usage across translations for any phrase, with context and clear inclusion rules. |
+| how did the disciples die | 12,100 | Defer. [OverviewBible](https://overviewbible.com/how-did-the-apostles-die/) gets an estimated 832 monthly visits across queries. Our text alone cannot distinguish later legends from historically sourced accounts. |
+| bible quiz | 8,100 | Existing trivia and book drills. Measure repeat use before expanding. |
+
+Reading report from the site repo on the operator machine, using the existing adjacent Pulse client and environment. The first full Eastern day is December 31. Pass a later start date as needed.
+
+```sh
+node --env-file=$HOME/.claude/secrets/pulse.env scripts/reading-report.mjs 2026-12-31
+```
+
+Pulse records reading_time in whole-second increments on selected reading routes. Sum meta.seconds by meta.article, since the browser path may already have changed at route cleanup. Divide by all eligible page views including those without a timing event. The report includes partial days. No visitor ID is added. This estimates focused page time, including time on tools. Quiet reading beyond 30 seconds without input is missed, and an unattended foreground tab can contribute up to 30 seconds. No retrospective reading-time comparison is possible. Compare the same pages over successive full weeks and check checkout starts alongside usage.
+
 ## Reader test, December 30, 2026
 
 Keep the existing URLs. The October Ahrefs and mobile competitor review in ~/codingprojects/seo-ops/sites/biblesays/research/2026-10-26b.md found that most word questions already had a page. The November 30 scale report found impressions for 666 of 686 word pages. UserProof finding 71bd032a-dec7-4021-9482-030b1c194587 recorded taps on a static count. The new reader shows references for every counted form. Its index comes from the same matching pass as the published totals. Run node lib/wordMatches.selftest.mjs after rebuilding. The three book lists keep the numbered list above practice. Run node components/books-in-order/practice.selftest.mjs.
@@ -18,7 +41,7 @@ Search Console final data for December 1–28, 2026, web search, domain property
 | Original description, 150 word pages | 574 | 30,911 | 220 | 10,557 |
 
 - After seven full days, use UserProof for the original dead click and its next-page and conversion checks. In Pulse, count distinct visitors with a word page view, reader open, filter or page turn. Count practice finishes per section start. Check second-page views and checkout starts by visitor on the same Eastern date. Inspect checkout starts because offers moved down. These are directional signals. There is no untreated group for the tools or offer placement.
-- Pulse records page views and goals, without session duration or device. Use December 18–29 for comparable visitor-level history. Earlier backfills are aggregates. Do not infer reading time from opens, or join Pulse goals to UserProof sessions.
+- Before this release Pulse recorded page views and goals without active time. It still has no device field. Use December 18–29 for comparable visitor-level history. Earlier backfills are aggregates. Do not infer reading time from opens, or join Pulse goals to UserProof sessions.
 - Compare January 1–28 against December 1–28 after Search Console settles. Use readerSnippet in lib/wordMatches.mjs for the description split, excluding phrases, demon, pages showing a name meaning and any page where sameWording is false for either translation. Compare each group's change in click rate, separately for overall and Google AI features. Check position, device mix and large individual pages before expanding. Keep titles fixed within the test. Keep the original descriptions if the result is unclear.
 - Pre-launch check on the final groups, using 28-day windows ending November 2, November 30 and December 28. The new-description group had click rates of 1.61%, 1.75% and 1.58%. The original group had 1.66%, 2.09% and 1.86%. The gap moved by up to 0.29 percentage points before any change. A smaller swing is inconclusive. Even a larger one needs a check by page, device and position, plus a second window. The grouping uses slug parity and is observational.
 - On December 30, review found that the first configured form can be a translation equivalent. The reader, title and opening answer must agree on the literal wording. Keep alternate spellings and related phrases separately labelled. The number 666 is counted across written forms. Practice starts and completions both count section attempts, including retries.
