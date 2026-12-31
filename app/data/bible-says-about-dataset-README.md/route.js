@@ -1,3 +1,4 @@
+import { evidence, love } from "../loveEvidence";
 import { words, WORDS_DATE } from "@/lib/bibleData";
 
 export const dynamic = "force-static";
@@ -12,6 +13,14 @@ This dataset has one row for each of the ${words.length} words, names and phrase
 - **License:** CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Reuse with attribution.
 - **Source counts updated:** ${WORDS_DATE}
 - **File:** bible-says-about-dataset.csv
+
+## Why two counts of “love” can both be right
+
+The King James Version has ${love.kjv.exact} uses of the word “love” in ${evidence.kjvVerses} verses. Include ${love.kjvForms.slice(1).join(", ")} and the count rises to ${love.kjv.total} uses in ${love.kjv.verses} verses. For example, Genesis 22:2 has “lovest” in the KJV and “love” in the WEB.
+
+In the WEB, the exact word occurs ${love.web.exact} times in ${evidence.webVerses} verses. Both editions use the exact word at ${evidence.both} of the same verse addresses. The KJV alone uses it at ${evidence.kjvVerses-evidence.both} addresses and the WEB alone at ${evidence.webVerses-evidence.both}. This compares English wording, not how often the idea appears.
+
+[Download the verse evidence](https://www.biblesaysabout.com/data/love-by-verse.csv) or [read the verses](https://www.biblesaysabout.com/words/love). Each row is a book, chapter and verse with a counted form in either edition. Sum an exact column for occurrences or count its positive rows for verses. Total columns include related forms. The forms columns list each match in reading order, separated by a vertical bar. Zero means no recorded match at that address. Internal apostrophes stay inside words, so “love’s” in Philemon 1:9 is separate. We exclude “loving kindness” because the KJV uses the single word “lovingkindness”.
 
 ## Column dictionary
 

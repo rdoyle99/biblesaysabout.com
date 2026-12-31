@@ -23,6 +23,7 @@ export default function WordDatasetActions({ file, guide, count, citation }) {
         <button onClick={copy} type="button" className="rounded-lg bg-primary px-4 py-2 text-primary-foreground">Copy finding and source</button>
         <a className="underline text-primary" href={file} download onClick={() => track("word_dataset_download")}>Download all {count} entries (CSV)</a>
         <a className="underline text-primary" href={guide}>Column guide and counting rules</a>
+        <a className="underline text-primary" href="/data/love-by-verse.csv" onClick={() => track("love_evidence_download")}>Love by verse (CSV)</a>
       </div>
       <div role="status" className="mt-2 text-sm">{message}</div>
       {message.startsWith("Select") && <p className="select-all break-words text-sm">{citation}</p>}
