@@ -130,6 +130,18 @@ export default function HowLongIsTheBible() {
           </p>
         </Section>
 
+        <Section id="cite" title="Cite these Bible word counts">
+          <p className="rounded-xl border bg-card p-5 leading-relaxed">
+            Bible Says About. “<a className="underline" href={URL}>{HEADING}</a>” December 31, 2026.
+            Verse text from {books.length} books, excluding headings and notes, with hyphenated parts counted separately.
+            King James Version (1769), {fmt(k.words)} words. World English Bible, {fmt(w.words)} words.
+          </p>
+          <p className="mt-3 text-sm">
+            <a className="underline" href="#method">Check the counting rules</a> or{" "}
+            <a className="underline" href="#by-book">verify the totals book by book</a>.
+          </p>
+        </Section>
+
         <Section id="by-book" title="Bible word counts by book" intro={`The KJV has ${fmt(k.words - w.words)} more words overall, yet the WEB is longer in ${longerWeb.length} books, including ${longerWeb[0].name}, ${longerWeb[1].name} and ${longerWeb[2].name}. Pages and silent reading times use the KJV.`} muted>
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-left text-sm">

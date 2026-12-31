@@ -1,6 +1,7 @@
 import { OG_VIDEOS } from "@/lib/og-video";
 /* About: the facts page. Every statement here is read from the data files or from the site's own source notes. */
 
+import { accessDate, summary } from "@/lib/publicAccess.mjs";
 import Link from "next/link";
 import { totals, bible, words, fmt, METHOD, SITE, DATA_DATE, WORDS_DATE } from "@/lib/bibleData";
 import { allMeanings, NAMES_SOURCE } from "@/lib/bibleNames";
@@ -9,7 +10,7 @@ import { generateBreadcrumbSchema, combineSchemas, ORG_ID } from "@/lib/schema";
 import { JsonLd, Breadcrumbs, Section, MethodNote } from "@/components/DataBits";
 
 const URL = `${SITE}/about`;
-export const ABOUT_DATE = "2026-10-07";
+export const ABOUT_DATE = accessDate;
 const CONTACT = "rpdoyle1@gmail.com";
 
 const topicCount = getAllTopics().length;
@@ -22,7 +23,7 @@ const nameCount = allMeanings().length;
 
 const TITLE = "About Bible Says About: Sources, Method and Contact";
 const DESCRIPTION = "A free site of Bible verses by topic and Bible facts counted from the full text. Where the text, counts and name meanings come from, and how to report an error.";
-const ENTITY = "Bible Says About is a free website of Bible verses by topic and Bible facts counted from the full text of the King James Version and the World English Bible.";
+const ENTITY = summary;
 
 export const metadata = {
   title: { absolute: TITLE },
@@ -38,9 +39,9 @@ const facts = [
   ["Based in", "Florida, US"],
   ["On the site now", `${fmt(topicCount)} topic pages with ${fmt(verseCount)} verse listings (${fmt(passageCount)} different passages), counts for ${fmt(totals.books)} books and ${fmt(totals.chapters)} chapters, ${fmt(words.length)} word and name pages`],
   ["Translations quoted", "World English Bible (default) and King James Version, both public domain"],
-  ["Cost", "Free to read, no account needed"],
+  ["Cost", "No account or payment is required to read. Club subscriptions and personalized gifts are sold separately."],
   ["Contact", CONTACT],
-  ["Last updated", "October 7, 2026"],
+  ["Last updated", "December 31, 2026"],
 ];
 
 export default function About() {
@@ -70,6 +71,10 @@ export default function About() {
             <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-5 leading-tight text-balance">About Bible Says About</h1>
             <div className="rounded-xl border bg-card p-5 md:p-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{ENTITY}</p>
+              <p className="mt-4">
+                <Link href="/club" className="underline">Compare Club plans</Link> or{" "}
+                <Link href="/create" className="underline">preview a personalized gift</Link>.
+              </p>
               <p className="mt-4 leading-relaxed text-muted-foreground">
                 It started in August 2025 and is based in Florida, US. It counts the {fmt(totals.books)}-book Protestant Bible, which has{" "}
                 {fmt(totals.chapters)} chapters and {fmt(bible.kjv.verses)} verses in the King James Version ({fmt(bible.web.verses)} in the World

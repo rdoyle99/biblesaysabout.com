@@ -1,3 +1,4 @@
+import { accessDate } from "@/lib/publicAccess.mjs";
 import { COUNT_DATE } from "@/lib/wordCounts.mjs";
 /* Sitemap - lastmod is each page's content date, never the build date */
 
@@ -12,8 +13,6 @@ import { GOD_NAMES, NAMES_OF_GOD_DATE } from "@/lib/namesOfGod";
 // data pages added 2026-10-22: fixed dates, never new Date()
 const PROVERBS_DATE = "2026-10-22";
 const TRIVIA_DATE = "2026-10-22";
-// authors page, added 2026-10-23
-const AUTHORS_DATE = "2026-10-23";
 // random verse tool and verse of the day, added 2026-10-23 (the verse changes daily; the page template does not)
 const VERSE_TOOL_DATE = "2026-10-23";
 
@@ -37,8 +36,8 @@ export const revalidate = 3600;
 
 // Pages whose content is not generated from data: the date their copy last changed
 const PAGE_DATES = {
-  about: "2026-10-07",
-  privacy: "2026-08-14",
+  about: accessDate,
+  privacy: "2026-12-30",
   terms: "2026-08-14",
 };
 
@@ -49,7 +48,7 @@ export default function sitemap() {
   const staticPages = [
     { url: baseUrl, lastModified: newestTopic, priority: 1.0 },
     { url: `${baseUrl}/create`, lastModified: "2026-12-14", priority: 0.9 },
-    { url: `${baseUrl}/club`, lastModified: "2026-12-14", priority: 0.9 },
+    { url: `${baseUrl}/club`, lastModified: accessDate, priority: 0.9 },
     { url: `${baseUrl}/bible-statistics`, lastModified: STATS_UPDATED, priority: 0.9 },
     { url: `${baseUrl}/books-of-the-bible`, lastModified: DATA_DATE, priority: 0.9 },
     { url: `${baseUrl}/bible-by-the-numbers`, lastModified: COUNT_DATE, priority: 0.9 },
@@ -62,7 +61,7 @@ export default function sitemap() {
     { url: `${baseUrl}/bible-reading-plan`, lastModified: PLAN_DATE, priority: 0.9 },
     { url: `${baseUrl}/how-many-proverbs-are-there`, lastModified: PROVERBS_DATE, priority: 0.9 },
     { url: `${baseUrl}/bible-trivia-questions`, lastModified: TRIVIA_DATE, priority: 0.9 },
-    { url: `${baseUrl}/how-many-authors-wrote-the-bible`, lastModified: AUTHORS_DATE, priority: 0.9 },
+    { url: `${baseUrl}/how-many-authors-wrote-the-bible`, lastModified: READER_DATE, priority: 0.9 },
     ...["fruit-of-the-spirit", "armor-of-god", "twelve-tribes-of-israel", "ten-plagues-of-egypt"].map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: LISTS_DATE, priority: 0.9 })),
     ...["women-of-the-bible", "names-of-jesus", "parables-of-jesus", "miracles-of-jesus"].map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: LISTS2_DATE, priority: 0.9 })),
     ...["gifts-of-the-spirit", "major-and-minor-prophets", "how-many-wives-did-solomon-have"].map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: LISTS3_DATE, priority: 0.9 })),

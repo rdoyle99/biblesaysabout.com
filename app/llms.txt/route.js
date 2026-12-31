@@ -1,5 +1,6 @@
 /* llms.txt - the site map for AI agents, built from the same list as sitemap.xml so new pages appear on their own */
 
+import { summary } from "@/lib/publicAccess.mjs";
 import sitemap from "../sitemap";
 import { getVersesByTopic } from "@/lib/verses";
 import { words, books } from "@/lib/bibleData";
@@ -38,7 +39,7 @@ function nameFor(path) {
 }
 
 const GROUPS = [
-  ["Bible facts, lists and tools", (p) => p.split("/").filter(Boolean).length <= 1 && !["about", "privacy", "terms"].includes(p.replace(/^\//, ""))],
+  ["Bible facts, lists and tools", (p) => p.split("/").filter(Boolean).length <= 1 && !["about", "privacy", "terms", "club", "create"].includes(p.replace(/^\//, ""))],
   ["Topic categories", (p) => p.startsWith("/topics/")],
   ["Bible verses by topic", (p) => p.startsWith("/verses/")],
   ["Books of the Bible", (p) => p.startsWith("/books/")],
@@ -53,11 +54,14 @@ export function GET() {
   const out = [
     "# Bible Says About",
     "",
-    "> Bible Says About is a free website of Bible verses by topic and Bible facts counted from the full text of the King James Version and the World English Bible.",
+    `> ${summary}`,
     "",
     "Verse text on topic pages is the World English Bible (public domain), with a KJV toggle. Word counts, book statistics and lists are computed from the full KJV and WEB text; each page names the translation and the counting method. Free to read, no account needed.",
     "",
-    `- [Plans and access (JSON)](${SITE}/.well-known/biblesays-plans.json): what the site offers and what it costs (nothing)`,
+    `- [Plans and access (JSON)](${SITE}/.well-known/biblesays-plans.json): free library access and current standalone Club billing terms`,
+    `- [Scripture Songs Club](${SITE}/club): paid membership with animated Bible stories and Scripture songs`,
+    `- [Personalized gifts](${SITE}/create): free preview, paid personalized films and songs`,
+    `- [Cite the Bible word counts](${SITE}/how-long-is-the-bible#cite): source texts, counting rules and results for both translations`,
     `- [About and sources](${SITE}/about): where the text, counts and name meanings come from, and how to report an error`,
   ];
   for (const [heading, match] of GROUPS) {
