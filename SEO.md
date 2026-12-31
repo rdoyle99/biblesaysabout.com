@@ -249,3 +249,9 @@ Re-check Google + ChatGPT + Perplexity. Log first citation date in progress log.
 ## Word dataset reuse, December 31, 2026
 
 The former 253-row download now builds from the same entries as /words. Keep the first 17 columns stable. Exact terms can differ by translation. Only compare identical search terms in /words#dataset. Run node lib/wordDataset.selftest.mjs after changes. Check unique visitors who trigger word_finding_copy and word_dataset_download on /words alongside new referring pages and search clicks. A download click measures intent. Only a published citation proves reuse.
+
+## Biblical baby names by state, December 31, 2026
+
+One study at /biblical-baby-names-by-state covers all states with stable anchors. The input public/data/ssa-top-five.csv contains ranks from https://www.ssa.gov/oact/babynames/state/top5_2000.html and https://www.ssa.gov/oact/babynames/state/top5_2025.html, excluding DC. Keep rows in SSA order. Recheck each new candidate against both texts for a personal name. Run node lib/babyNames.selftest.mjs. Rankings cannot measure birth share, motivation or changes between the two years.
+
+Check published links, Google queries, state picks (baby_names_state), copies (baby_names_copy) and onward reading before expanding. Copies are intent only. No outreach at launch.

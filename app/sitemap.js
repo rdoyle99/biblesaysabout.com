@@ -1,3 +1,4 @@
+import { path as babyPath, published as babyDate, evidence as babyNames } from "@/lib/babyNames.mjs";
 import { accessDate } from "@/lib/publicAccess.mjs";
 import { COUNT_DATE } from "@/lib/wordCounts.mjs";
 /* Sitemap - lastmod is each page's content date, never the build date */
@@ -56,7 +57,8 @@ export default function sitemap() {
     ...["books-of-the-bible-in-order", "old-testament-books-in-order", "new-testament-books-in-order", "how-long-is-the-bible"].map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: slug === "how-long-is-the-bible" ? COUNT_DATE : READER_DATE, priority: 0.9 })),
     ...RANK_SLUGS.map((slug) => ({ url: `${baseUrl}/${slug}`, lastModified: RANK_DATE, priority: 0.8 })),
     { url: `${baseUrl}/words`, lastModified: COUNT_DATE, priority: 0.8 },
-    { url: `${baseUrl}/bible-names`, lastModified: NAMES_DATE, priority: 0.8 },
+    { url: baseUrl + babyPath, lastModified: babyDate, priority: 0.8 },
+    { url: `${baseUrl}/bible-names`, lastModified: babyDate, priority: 0.8 },
     { url: `${baseUrl}/names-of-god`, lastModified: NAMES_OF_GOD_DATE, priority: 0.9 },
     { url: `${baseUrl}/bible-reading-plan`, lastModified: PLAN_DATE, priority: 0.9 },
     { url: `${baseUrl}/how-many-proverbs-are-there`, lastModified: PROVERBS_DATE, priority: 0.9 },
@@ -97,7 +99,7 @@ export default function sitemap() {
 
   const wordPages = words.map((w) => ({
     url: `${baseUrl}/words/${w.slug}`,
-    lastModified: [READER_DATE, getPageMeaning(w.slug) ? getPageMeaning(w.slug).date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1),
+    lastModified: [babyNames[w.word] ? babyDate : null, READER_DATE, getPageMeaning(w.slug) ? getPageMeaning(w.slug).date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1),
     priority: 0.7,
   }));
 

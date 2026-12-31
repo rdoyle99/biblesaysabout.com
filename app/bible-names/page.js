@@ -1,3 +1,4 @@
+import { path as babyPath, published as babyDate } from "@/lib/babyNames.mjs";
 import { OG_VIDEOS } from "@/lib/og-video";
 /* Bible names and places with Hitchcock's meaning and our KJV/WEB count, joined from two sources */
 
@@ -36,7 +37,7 @@ export default function BibleNames() {
       { name: "Bible Word Counts", url: `${SITE}/words` },
       { name: "Bible Names and Meanings", url: URL },
     ]),
-    generateDataArticleSchema({ headline: "What do Bible names mean?", description: ANSWER, url: URL, datePublished: NAMES_DATE, dateModified: NAMES_DATE })
+    generateDataArticleSchema({ headline: "What do Bible names mean?", description: ANSWER, url: URL, datePublished: NAMES_DATE, dateModified: babyDate })
   );
 
   return (
@@ -50,6 +51,7 @@ export default function BibleNames() {
             <div className="rounded-xl border bg-card p-5 md:p-6">
               <p className="tldr text-lg md:text-xl leading-relaxed font-medium">{ANSWER}</p>
               <p className="mt-4 text-sm text-muted-foreground">{NAMES_NOTE}</p>
+              <Link href={babyPath} className="inline-block mt-4 text-primary underline">See which biblical baby names made your state’s top five in 2000 and 2025</Link>
             </div>
           </div>
         </section>

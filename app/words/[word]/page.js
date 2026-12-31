@@ -1,3 +1,4 @@
+import { path as babyPath, published as babyDate, evidence as babyNames } from "@/lib/babyNames.mjs";
 import { OG_VIDEOS } from "@/lib/og-video";
 /* How many times a word is in the Bible: every match in the full KJV and WEB text, by form, book and testament */
 
@@ -198,7 +199,7 @@ export default async function WordPage({ params }) {
   const curated = [...w.curated].sort((a, b) => (b.topics.includes(w.topic) - a.topics.includes(w.topic)) || b.topics.length - a.topics.length);
 
   const meaning = getPageMeaning(w.slug);
-  const dateModified = [READER_DATE, meaning ? meaning.date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1);
+  const dateModified = [babyNames[w.word] ? babyDate : null, READER_DATE, meaning ? meaning.date || NAMES_DATE : w.added || DATA_DATE, w.modified].filter(Boolean).sort().at(-1);
 
   const version = h.translation.toLowerCase();
   const mentions = mentionAnswer(w, version, matches[w.slug][version], books);
@@ -301,6 +302,13 @@ export default async function WordPage({ params }) {
 
         <LessonPackSection slug={w.slug} kind="word" returnPath={`/words/${w.slug}`} />
 
+        {babyNames[w.word] && (
+          <div className="max-w-4xl mx-auto px-4 py-5">
+            <Link className="underline text-primary" href={babyPath + "#name-" + w.word}>
+              See how many states had {w.word} in their top five baby names in 2000 and 2025
+            </Link>
+          </div>
+        )}
         {meaning ? (
           <Section title={`What the name ${w.word} means`} intro={meaningSentence(meaning, w.word)}>
             <p className="text-muted-foreground leading-relaxed">

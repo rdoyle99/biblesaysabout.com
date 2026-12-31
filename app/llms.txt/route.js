@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { path as babyPath, study } from "@/lib/babyNames.mjs";
 import { file, contrast } from "@/lib/wordDataset.mjs";
 /* llms.txt - the site map for AI agents, built from the same list as sitemap.xml so new pages appear on their own */
 
@@ -53,6 +55,7 @@ const GROUPS = [
 export function GET() {
   const paths = sitemap().map((e) => e.url.replace(SITE, "") || "/");
   const { comparable, onlyKjv } = contrast(words);
+  const baby = study(readFileSync(process.cwd()+"/public/data/ssa-top-five.csv","utf8"));
   const out = [
     "# Bible Says About",
     "",
@@ -63,6 +66,7 @@ export function GET() {
     `- [Plans and access (JSON)](${SITE}/.well-known/biblesays-plans.json): free library access and current standalone Club billing terms`,
     `- [Scripture Songs Club](${SITE}/club): paid membership with animated Bible stories and Scripture songs`,
     `- [Personalized gifts](${SITE}/create): free preview, paid personalized films and songs`,
+    `- [Biblical baby names by state](${SITE}${babyPath}): ${baby.answer}`,
     `- [Bible word comparison](${SITE}/words#dataset): Of ${comparable.length} entries with matching search wording, ${onlyKjv.length} occur in the KJV and have no exact WEB match. [All ${words.length} entries with exact counts and related forms](${SITE}${file}).`,
     `- [Cite the Bible word counts](${SITE}/how-long-is-the-bible#cite): source texts, counting rules and results for both translations`,
     `- [About and sources](${SITE}/about): where the text, counts and name meanings come from, and how to report an error`,

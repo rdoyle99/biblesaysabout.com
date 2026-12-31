@@ -1,0 +1,201 @@
+year,group,state,first,second,third,fourth,fifth
+2000,girls,Alabama,Hannah,Anna,Madison,Emily,Sarah
+2000,girls,Alaska,Hannah,Madison,Emily,Sarah,Ashley
+2000,girls,Arizona,Emily,Ashley,Samantha,Alexis,Jessica
+2000,girls,Arkansas,Hannah,Madison,Emily,Alexis,Sarah
+2000,girls,California,Emily,Ashley,Samantha,Jessica,Jennifer
+2000,girls,Colorado,Emily,Hannah,Madison,Ashley,Emma
+2000,girls,Connecticut,Emily,Sarah,Samantha,Olivia,Hannah
+2000,girls,Delaware,Emily,Sarah,Kayla,Madison,Alexis
+2000,girls,Florida,Emily,Ashley,Hannah,Samantha,Sarah
+2000,girls,Georgia,Hannah,Madison,Emily,Sarah,Taylor
+2000,girls,Hawaii,Kayla,Taylor,Alyssa,Ashley,Kiana
+2000,girls,Idaho,Hannah,Emily,Madison,Ashley,Hailey
+2000,girls,Illinois,Emily,Hannah,Alexis,Jessica,Samantha
+2000,girls,Indiana,Hannah,Madison,Emily,Alexis,Abigail
+2000,girls,Iowa,Madison,Emily,Hannah,Emma,Alexis
+2000,girls,Kansas,Madison,Hannah,Emily,Taylor,Alexis
+2000,girls,Kentucky,Hannah,Madison,Emily,Sarah,Alexis
+2000,girls,Louisiana,Madison,Hannah,Alexis,Emily,Taylor
+2000,girls,Maine,Emily,Hannah,Abigail,Samantha,Emma
+2000,girls,Maryland,Emily,Kayla,Hannah,Sarah,Taylor
+2000,girls,Massachusetts,Emily,Hannah,Olivia,Sarah,Julia
+2000,girls,Michigan,Emily,Hannah,Madison,Alexis,Olivia
+2000,girls,Minnesota,Emily,Hannah,Grace,Emma,Elizabeth
+2000,girls,Mississippi,Hannah,Madison,Anna,Destiny,Alexis
+2000,girls,Missouri,Hannah,Emily,Madison,Taylor,Alexis
+2000,girls,Montana,Madison,Emily,Taylor,Hannah,Abigail
+2000,girls,Nebraska,Hannah,Madison,Emily,Taylor,Emma
+2000,girls,Nevada,Emily,Hannah,Madison,Jessica,Samantha
+2000,girls,New Hampshire,Emily,Hannah,Emma,Olivia,Sarah
+2000,girls,New Jersey,Emily,Samantha,Nicole,Jessica,Sarah
+2000,girls,New Mexico,Alexis,Alyssa,Destiny,Ashley,Brianna
+2000,girls,New York,Emily,Samantha,Ashley,Sarah,Jessica
+2000,girls,North Carolina,Hannah,Madison,Emily,Sarah,Taylor
+2000,girls,North Dakota,Madison,Alexis,Hannah,Emily,Taylor
+2000,girls,Ohio,Hannah,Emily,Madison,Alexis,Taylor
+2000,girls,Oklahoma,Madison,Emily,Hannah,Taylor,Sarah
+2000,girls,Oregon,Emily,Hannah,Madison,Emma,Ashley
+2000,girls,Pennsylvania,Emily,Madison,Hannah,Sarah,Alexis
+2000,girls,Rhode Island,Emily,Hannah,Sarah,Madison,Victoria
+2000,girls,South Carolina,Hannah,Madison,Emily,Alexis,Taylor
+2000,girls,South Dakota,Hannah,Emily,Morgan,Taylor,Grace
+2000,girls,Tennessee,Hannah,Madison,Emily,Sarah,Alexis
+2000,girls,Texas,Emily,Ashley,Hannah,Alexis,Madison
+2000,girls,Utah,Madison,Emily,Hannah,Abigail,Samantha
+2000,girls,Vermont,Emily,Olivia,Abigail,Hannah,Emma
+2000,girls,Virginia,Hannah,Emily,Sarah,Madison,Alexis
+2000,girls,Washington,Emily,Hannah,Madison,Emma,Sarah
+2000,girls,West Virginia,Hannah,Emily,Madison,Alexis,Haley
+2000,girls,Wisconsin,Emily,Hannah,Samantha,Elizabeth,Alexis
+2000,girls,Wyoming,Madison,Taylor,Emily,Alexis,Hannah
+2000,boys,Alabama,William,Jacob,Joshua,Christopher,Michael
+2000,boys,Alaska,Michael,Jacob,William,Joshua,James
+2000,boys,Arizona,Jacob,Michael,Daniel,Jose,Anthony
+2000,boys,Arkansas,Jacob,William,Michael,Joshua,Christopher
+2000,boys,California,Daniel,Anthony,Jose,Andrew,Michael
+2000,boys,Colorado,Jacob,Michael,Joshua,Matthew,Ryan
+2000,boys,Connecticut,Michael,Matthew,Nicholas,Christopher,Ryan
+2000,boys,Delaware,Michael,Matthew,Jacob,Joshua,Nicholas
+2000,boys,Florida,Michael,Joshua,Christopher,Matthew,Jacob
+2000,boys,Georgia,William,Christopher,Jacob,Michael,Joshua
+2000,boys,Hawaii,Joshua,Noah,Jacob,Justin,Matthew
+2000,boys,Idaho,Jacob,Joshua,Joseph,Michael,Ethan
+2000,boys,Illinois,Jacob,Michael,Matthew,Daniel,Nicholas
+2000,boys,Indiana,Jacob,Austin,Andrew,Michael,Zachary
+2000,boys,Iowa,Jacob,Tyler,Austin,Zachary,Nicholas
+2000,boys,Kansas,Jacob,Michael,Tyler,Joshua,Zachary
+2000,boys,Kentucky,Jacob,William,Austin,James,Michael
+2000,boys,Louisiana,Joshua,Jacob,Christopher,Michael,Tyler
+2000,boys,Maine,Jacob,Nicholas,Joshua,Tyler,Matthew
+2000,boys,Maryland,Michael,Joshua,Jacob,Matthew,Ryan
+2000,boys,Massachusetts,Matthew,Michael,John,Nicholas,Ryan
+2000,boys,Michigan,Jacob,Joshua,Michael,Nicholas,Andrew
+2000,boys,Minnesota,Jacob,Nicholas,Matthew,Andrew,Samuel
+2000,boys,Mississippi,William,James,Christopher,Michael,Jacob
+2000,boys,Missouri,Jacob,Tyler,Michael,Matthew,Joshua
+2000,boys,Montana,Jacob,Tyler,Zachary,Michael,Dylan
+2000,boys,Nebraska,Jacob,Tyler,Joshua,Zachary,Andrew
+2000,boys,Nevada,Jacob,Anthony,Joshua,Brandon,Daniel
+2000,boys,New Hampshire,Jacob,Matthew,Ryan,Nicholas,Michael
+2000,boys,New Jersey,Michael,Matthew,Nicholas,Christopher,Joseph
+2000,boys,New Mexico,Jacob,Joshua,Michael,Isaiah,Matthew
+2000,boys,New York,Michael,Matthew,Nicholas,Christopher,Joseph
+2000,boys,North Carolina,William,Jacob,Joshua,Christopher,Michael
+2000,boys,North Dakota,Jacob,Hunter,Ethan,Matthew,Austin
+2000,boys,Ohio,Jacob,Michael,Nicholas,Tyler,Andrew
+2000,boys,Oklahoma,Jacob,Tyler,Joshua,Matthew,Michael
+2000,boys,Oregon,Jacob,Joshua,Michael,Daniel,Tyler
+2000,boys,Pennsylvania,Michael,Jacob,Matthew,Nicholas,Ryan
+2000,boys,Rhode Island,Matthew,Michael,Nicholas,Jacob,Ryan
+2000,boys,South Carolina,William,Christopher,Jacob,Joshua,James
+2000,boys,South Dakota,Jacob,Dylan,Austin,Ethan,Nicholas
+2000,boys,Tennessee,Jacob,William,James,Joshua,Michael
+2000,boys,Texas,Jose,Jacob,Joshua,Michael,Christopher
+2000,boys,Utah,Jacob,Joshua,Ethan,Tyler,Zachary
+2000,boys,Vermont,Jacob,Matthew,Ryan,Michael,Tyler
+2000,boys,Virginia,Jacob,William,Michael,Matthew,Christopher
+2000,boys,Washington,Jacob,Michael,Joshua,Alexander,Tyler
+2000,boys,West Virginia,Jacob,Austin,Michael,Tyler,Joshua
+2000,boys,Wisconsin,Jacob,Nicholas,Tyler,Michael,Andrew
+2000,boys,Wyoming,Jacob,Michael,Ethan,Matthew,Hunter
+2025,girls,Alabama,Charlotte,Amelia,Olivia,Elizabeth,Emma
+2025,girls,Alaska,Charlotte,Amelia,Emma,Evelyn,Aurora
+2025,girls,Arizona,Olivia,Sophia,Mia,Amelia,Isabella
+2025,girls,Arkansas,Charlotte,Amelia,Olivia,Isabella,Eleanor
+2025,girls,California,Olivia,Mia,Sophia,Camila,Emma
+2025,girls,Colorado,Charlotte,Olivia,Sophia,Emma,Mia
+2025,girls,Connecticut,Charlotte,Sophia,Olivia,Amelia,Mia
+2025,girls,Delaware,Mia,Sophia,Isabella,Charlotte,Emma
+2025,girls,Florida,Olivia,Mia,Isabella,Emma,Sophia
+2025,girls,Georgia,Amelia,Charlotte,Olivia,Emma,Isabella
+2025,girls,Hawaii,Isla,Emma,Luna,Sophia,Olivia
+2025,girls,Idaho,Charlotte,Amelia,Evelyn,Emma,Olivia
+2025,girls,Illinois,Olivia,Charlotte,Sophia,Emma,Mia
+2025,girls,Indiana,Charlotte,Amelia,Eleanor,Evelyn,Sophia
+2025,girls,Iowa,Charlotte,Evelyn,Emma,Amelia,Eleanor
+2025,girls,Kansas,Charlotte,Olivia,Evelyn,Amelia,Eleanor
+2025,girls,Kentucky,Amelia,Charlotte,Sophia,Evelyn,Lainey
+2025,girls,Louisiana,Amelia,Olivia,Charlotte,Emma,Sophia
+2025,girls,Maine,Charlotte,Amelia,Eleanor,Violet,Harper
+2025,girls,Maryland,Ailany,Charlotte,Olivia,Mia,Sophia
+2025,girls,Massachusetts,Charlotte,Sophia,Emma,Olivia,Isabella
+2025,girls,Michigan,Charlotte,Amelia,Sophia,Eleanor,Evelyn
+2025,girls,Minnesota,Charlotte,Evelyn,Violet,Eleanor,Nora
+2025,girls,Mississippi,Amelia,Ava,Charlotte,Olivia,Elizabeth
+2025,girls,Missouri,Charlotte,Amelia,Olivia,Eleanor,Evelyn
+2025,girls,Montana,Charlotte,Lucy,Amelia,Lainey,Nora
+2025,girls,Nebraska,Charlotte,Evelyn,Harper,Amelia,Olivia
+2025,girls,Nevada,Olivia,Mia,Emma,Isabella,Sophia
+2025,girls,New Hampshire,Charlotte,Olivia,Sophia,Maeve,Violet
+2025,girls,New Jersey,Emma,Mia,Olivia,Sophia,Isabella
+2025,girls,New Mexico,Mia,Olivia,Sophia,Sofia,Camila
+2025,girls,New York,Emma,Olivia,Mia,Sophia,Charlotte
+2025,girls,North Carolina,Amelia,Charlotte,Olivia,Sophia,Emma
+2025,girls,North Dakota,Charlotte,Lainey,Olivia,Ellie,Evelyn
+2025,girls,Ohio,Charlotte,Amelia,Sophia,Evelyn,Olivia
+2025,girls,Oklahoma,Olivia,Charlotte,Amelia,Sophia,Emma
+2025,girls,Oregon,Charlotte,Amelia,Olivia,Emma,Sophia
+2025,girls,Pennsylvania,Charlotte,Sophia,Olivia,Amelia,Emma
+2025,girls,Rhode Island,Charlotte,Olivia,Amelia,Sophia,Ava
+2025,girls,South Carolina,Charlotte,Amelia,Olivia,Emma,Sophia
+2025,girls,South Dakota,Lainey,Charlotte,Evelyn,Emma,Olivia
+2025,girls,Tennessee,Charlotte,Amelia,Olivia,Emma,Sophia
+2025,girls,Texas,Emma,Olivia,Isabella,Mia,Sophia
+2025,girls,Utah,Emma,Charlotte,Lucy,Olivia,Evelyn
+2025,girls,Vermont,Charlotte,Evelyn,Eleanor,Nora,Sophia
+2025,girls,Virginia,Charlotte,Emma,Sophia,Olivia,Amelia
+2025,girls,Washington,Olivia,Charlotte,Amelia,Sophia,Evelyn
+2025,girls,West Virginia,Charlotte,Amelia,Lainey,Harper,Willow
+2025,girls,Wisconsin,Charlotte,Eleanor,Sophia,Evelyn,Emma
+2025,girls,Wyoming,Aurora,Evelyn,Amelia,Charlotte,Elizabeth
+2025,boys,Alabama,John,William,James,Liam,Noah
+2025,boys,Alaska,Noah,Theodore,Henry,Oliver,James
+2025,boys,Arizona,Liam,Noah,Mateo,Santiago,Oliver
+2025,boys,Arkansas,Liam,Hudson,Oliver,Elijah,Noah
+2025,boys,California,Liam,Noah,Mateo,Santiago,Sebastian
+2025,boys,Colorado,Liam,Theodore,Noah,Oliver,James
+2025,boys,Connecticut,Noah,Liam,Theodore,James,Luca
+2025,boys,Delaware,Noah,Liam,Oliver,James,Lucas
+2025,boys,Florida,Liam,Noah,Lucas,Elijah,Oliver
+2025,boys,Georgia,Liam,Noah,William,Elijah,James
+2025,boys,Hawaii,Elijah,Noah,Liam,Luca,Luke
+2025,boys,Idaho,Oliver,Theodore,Henry,Liam,Hudson
+2025,boys,Illinois,Liam,Noah,Oliver,Theodore,Henry
+2025,boys,Indiana,Oliver,Liam,Theodore,Henry,Noah
+2025,boys,Iowa,Oliver,Liam,Henry,Theodore,Cooper
+2025,boys,Kansas,Theodore,Oliver,Noah,Liam,Henry
+2025,boys,Kentucky,Oliver,Liam,Hudson,Waylon,Noah
+2025,boys,Louisiana,Noah,Liam,James,Elijah,John
+2025,boys,Maine,Theodore,Oliver,Henry,Noah,Levi
+2025,boys,Maryland,Liam,Noah,Lucas,Theodore,Oliver
+2025,boys,Massachusetts,Noah,Liam,Henry,Theodore,James
+2025,boys,Michigan,Theodore,Noah,Oliver,Henry,James
+2025,boys,Minnesota,Theodore,Henry,Oliver,Liam,Noah
+2025,boys,Mississippi,James,William,John,Noah,Elijah
+2025,boys,Missouri,Oliver,Theodore,Henry,Noah,Hudson
+2025,boys,Montana,Oliver,Henry,William,Hudson,Theodore
+2025,boys,Nebraska,Liam,Theodore,Henry,Noah,Oliver
+2025,boys,Nevada,Liam,Mateo,Noah,Santiago,Oliver
+2025,boys,New Hampshire,Theodore,Henry,Oliver,Jack,James
+2025,boys,New Jersey,Liam,Noah,Lucas,Luca,Joseph
+2025,boys,New Mexico,Noah,Liam,Mateo,Elijah,Santiago
+2025,boys,New York,Noah,Liam,Theodore,Lucas,Oliver
+2025,boys,North Carolina,Noah,Liam,Oliver,William,James
+2025,boys,North Dakota,Liam,Henry,Theodore,Noah,Oliver
+2025,boys,Ohio,Oliver,Theodore,Noah,Henry,Liam
+2025,boys,Oklahoma,Liam,Noah,Oliver,Theodore,Elijah
+2025,boys,Oregon,Oliver,Theodore,Liam,Henry,Noah
+2025,boys,Pennsylvania,Noah,Liam,Theodore,Oliver,Henry
+2025,boys,Rhode Island,Noah,Liam,Oliver,Theodore,Luca
+2025,boys,South Carolina,Noah,Liam,William,James,Elijah
+2025,boys,South Dakota,Oliver,Liam,Henry,Hudson,Noah
+2025,boys,Tennessee,Noah,Liam,Oliver,James,Henry
+2025,boys,Texas,Liam,Noah,Mateo,Santiago,Sebastian
+2025,boys,Utah,Oliver,Liam,Theodore,Jack,Noah
+2025,boys,Vermont,Oliver,Theodore,Henry,Cooper,Hudson
+2025,boys,Virginia,Liam,Noah,Theodore,Oliver,Henry
+2025,boys,Washington,Noah,Liam,Oliver,Theodore,Henry
+2025,boys,West Virginia,Waylon,Hudson,Oliver,Noah,Wyatt
+2025,boys,Wisconsin,Oliver,Theodore,Henry,Liam,Noah
+2025,boys,Wyoming,Theodore,James,William,Oliver,Rowan
